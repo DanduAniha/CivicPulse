@@ -1,15 +1,55 @@
-import { useState } from 'react';
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { AuthProvider } from './context/AuthContext';
+import Navbar from './components/Navbar';
+import ProtectedRoute from './components/ProtectedRoute';
+import Landing from './pages/Landing';
+import Login from './pages/Login';
+import Register from './pages/Register';
+import CitizenDashboard from './pages/CitizenDashboard';
+import AdminDashboard from './pages/AdminDashboard';
+import OfficerDashboard from './pages/OfficerDashboard';
 
 export default function App() {
   return (
-    <main style={{ padding: 24, maxWidth: 800, margin: '0 auto' }}>
-      <h1>CivicPulse</h1>
-      <p style={{ color: '#475569' }}>
-        Civic issue reporting and resolution platform.
-      </p>
-      <p style={{ marginTop: 24 }}>
-        Login page will be added in the auth phase.
-      </p>
-    </main>
+    <AuthProvider>
+      <BrowserRouter>
+        <div className="app-shell">
+          <Navbar />
+          <Routes>
+            <Route path="/" element={<Landing />} />
+            <Route path="/login" element={<Login />} />
+            <Route path="/register" element={<Register />} />
+            <Route
+              path="/citizen"
+              element={
+                <ProtectedRoute role="citizen">
+                  <CitizenDashboard />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/admin"
+              element={
+                <ProtectedRoute role="admin">
+                  <AdminDashboard />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/officer"
+              element={
+                <ProtectedRoute role="departmentOfficer">
+                  <OfficerDashboard />
+                </ProtectedRoute>
+              }
+            />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+          <footer className="footer">
+            <p>CivicPulse — report it, track it, get it fixed.</p>
+          </footer>
+        </div>
+      </BrowserRouter>
+    </AuthProvider>
   );
 }
