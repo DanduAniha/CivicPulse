@@ -3,7 +3,7 @@ import { useCallback, useEffect, useState } from 'react';
 import {
   LayoutDashboard, Users, ClipboardList,
   BarChart3, CheckCircle2, Loader2,
-  RefreshCw, AlertCircle,
+  RefreshCw, AlertCircle, Star,
 } from 'lucide-react';
 
 import DashboardLayout from '../components/dashboard/DashboardLayout';
@@ -160,6 +160,18 @@ export default function AdminAnalytics() {
               icon={BarChart3}
               label="Resolution rate"
               value={`${data.resolutionRate}%`}
+            />
+
+            <StatCard
+              icon={Star}
+              label="Citizen satisfaction"
+              value={
+                data.averageRating == null
+                  ? 'No ratings'
+                  : `${data.averageRating}/5`
+              }
+              hint={`${data.feedbackCount || 0} ratings received`}
+              tone="amber"
             />
           </div>
 

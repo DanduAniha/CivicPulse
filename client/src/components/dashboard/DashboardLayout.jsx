@@ -1,3 +1,5 @@
+import { UserRound } from 'lucide-react';
+import AccountMenu from './AccountMenu';
 import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Menu, LogOut, Landmark } from 'lucide-react';
@@ -41,7 +43,15 @@ export default function DashboardLayout({ items, title, subtitle, actions, child
   return (
     <div className="dash-shell">
       <Sidebar
-        items={items}
+        items={[
+          ...items,
+          {
+            key: 'account-profile',
+            to: `${roleHome(user?.role)}/profile`,
+            label: 'My profile',
+            icon: UserRound,
+          },
+        ]}
         open={sidebarOpen}
         onClose={() => setSidebarOpen(false)}
         footer={
@@ -76,13 +86,7 @@ export default function DashboardLayout({ items, title, subtitle, actions, child
             <span>CivicPulse</span>
           </Link>
           <span className="topbar-spacer" />
-          <span className="nav-user topbar-user">
-            <span className="avatar" aria-hidden="true">{initials(user?.name)}</span>
-            <span className="nav-user-text">
-              <strong>{user?.name}</strong>
-              <small>{ROLE_LABEL[user?.role] || user?.role}{user?.department ? ` · ${capitalize(user.department)}` : ''}</small>
-            </span>
-          </span>
+          <AccountMenu user={user} onLogout={handleLogout} />
           {/* Single logout lives in the sidebar footer — topbar stays clean. */}
         </header>
 

@@ -48,7 +48,17 @@ router.post(
 
         body('password').isString().bail()
             .isLength({ min: 8 })
+            .withMessage('Password must have at least 8 characters')
+            .matches(/[A-Z]/)
+            .withMessage('Password must contain an uppercase letter')
+            .matches(/[a-z]/)
+            .withMessage('Password must contain a lowercase letter')
+            .matches(/[0-9]/)
+            .withMessage('Password must contain a number')
+            .matches(/[^A-Za-z0-9\s]/)
+            .withMessage('Password must contain a special character')
             .custom(value => Buffer.byteLength(value, 'utf8') <= 72)
+            .withMessage('Password exceeds maximum length')
     ],
     validate,
     register
@@ -67,5 +77,9 @@ router.post(
 );
 
 router.get('/me', protect, getMe);
+
+const changePassword = require('../controllers/changePasswordController');
+
+router.patch('/change-password', protect, authLimiter, changePassword);
 
 module.exports = router;

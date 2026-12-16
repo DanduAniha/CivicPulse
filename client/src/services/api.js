@@ -2,8 +2,6 @@ import axios from 'axios';
 
 const TOKEN_KEY = 'civicpulse_token';
 
-// VITE_API_URL lets deployments point the client at a different API origin.
-// In dev it is normally unset, and the Vite proxy forwards /api to the server.
 const api = axios.create({
   baseURL: import.meta.env.VITE_API_URL || '/api',
   headers: { 'Content-Type': 'application/json' },
@@ -18,38 +16,93 @@ export function setToken(token) {
   else localStorage.removeItem(TOKEN_KEY);
 }
 
-// Attach the JWT (when present) to every request.
-api.interceptors.request.use((config) => {
+export function notify(message, type = 'success') {
+  if (typeof message !== 'string' || !message.trim()) return;
+
+  window.dispatchEvent(
+    new CustomEvent('civicpulse:toast', {
+      detail: { message, type },
+    })
+  );
+}
+
+function shouldNotify(config) {
+  const method = String(config?.method || 'get').toLowerCase();
+  const url = config?.url || '';
+
+  return (
+    ['post', 'put', 'patch', 'delete'].includes(method) &&
+    !url.includes('/duplicates/check') &&
+    !url.includes('/auth/login') &&
+    !url.includes('/auth/register')
+  );
+}
+
+api.interceptors.request.use(config => {
   const token = getToken();
-  if (token) config.headers.Authorization = `Bearer ${token}`;
+
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`;
+  }
+
   return config;
 });
 
-// If the server rejects the token on a normal page, clear the stale session
-// and send the user to /login exactly once. Auth endpoints are excluded so a
-// bad login shows its error inline instead of bouncing the page.
 api.interceptors.response.use(
-  (response) => response,
-  (error) => {
+  response => {
+    if (shouldNotify(response.config)) {
+      const message = response.data?.message;
+
+      if (typeof message === 'string') {
+        notify(message, 'success');
+      }
+    }
+
+    return response;
+  },
+
+  error => {
     const status = error.response?.status;
     const url = error.config?.url || '';
-    const isAuthCall = url.includes('/auth/login') || url.includes('/auth/register');
+
+    const isAuthCall =
+      url.includes('/auth/login') ||
+      url.includes('/auth/register');
+
     if (status === 401 && !isAuthCall) {
       setToken(null);
+
       if (window.location.pathname !== '/login') {
         window.location.assign('/login');
       }
+    } else if (
+      shouldNotify(error.config) &&
+      error.code !== 'ERR_CANCELED'
+    ) {
+      notify(
+        apiErrorMessage(error, 'Action failed. Please try again.'),
+        'error'
+      );
     }
+
     return Promise.reject(error);
   }
 );
 
-export function apiErrorMessage(error, fallback = 'Something went wrong. Please try again.') {
+export function apiErrorMessage(
+  error,
+  fallback = 'Something went wrong. Please try again.'
+) {
   const data = error?.response?.data;
-  if (data?.message) return data.message;
-  if (Array.isArray(data?.errors) && data.errors.length) {
-    return data.errors.map((e) => e.message).join('. ');
+
+  if (typeof data?.message === 'string') {
+    return data.message;
   }
+
+  if (Array.isArray(data?.errors) && data.errors.length) {
+    return data.errors.map(e => e.message).join('. ');
+  }
+
   return fallback;
 }
 

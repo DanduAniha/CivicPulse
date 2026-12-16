@@ -31,34 +31,100 @@ function capitalize(value = '') {
 }
 
 function OfficerForm({ onCreated, onClose }) {
-  const [form, setForm] = useState({ name: '', email: '', password: '', department: 'roads' });
-  const [errors, setErrors] = useState({});
+  const initialForm = {
+    name: '',
+    email: '',
+    password: '',
+    confirm: '',
+    department: 'roads',
+  };
+
+  const [form, setForm] = useState(initialForm);
+  const [touched, setTouched] = useState({});
   const [serverError, setServerError] = useState('');
   const [success, setSuccess] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  const [showConfirm, setShowConfirm] = useState(false);
+  const [showRules, setShowRules] = useState(false);
 
-  const set = (key) => (e) => setForm({ ...form, [key]: e.target.value });
+  const rules = [
+    {
+      label: 'At least 12 characters',
+      valid: [...form.password].length >= 12,
+    },
+    {
+      label: 'One uppercase letter',
+      valid: /[A-Z]/.test(form.password),
+    },
+    {
+      label: 'One lowercase letter',
+      valid: /[a-z]/.test(form.password),
+    },
+    {
+      label: 'One number',
+      valid: /[0-9]/.test(form.password),
+    },
+    {
+      label: 'One special character',
+      valid: /[^A-Za-z0-9\s]/.test(form.password),
+    },
+  ];
 
-  const validate = () => {
-    const next = {};
-    if (!form.name.trim()) next.name = 'Name is required.';
-    else if (form.name.trim().length < 2) next.name = 'Name must be at least 2 characters.';
-    if (!form.email.trim()) next.email = 'Email is required.';
-    else if (!/^\S+@\S+\.\S+$/.test(form.email)) next.email = 'Enter a valid email address.';
-    if (!form.password) next.password = 'Password is required.';
-    else if (form.password.length < 12) next.password = 'Officer passwords must be at least 12 characters.';
-    if (!DEPARTMENTS.includes(form.department)) next.department = 'Select a valid department.';
-    setErrors(next);
-    return Object.keys(next).length === 0;
+  const score = rules.filter(rule => rule.valid).length;
+
+  const tooLong =
+    new TextEncoder().encode(form.password).length > 72;
+
+  const passwordValid = score === 5 && !tooLong;
+
+  const passwordsMatch =
+    form.confirm.length > 0 &&
+    form.confirm === form.password;
+
+  const validName =
+    form.name.trim().length >= 2 &&
+    form.name.trim().length <= 50;
+
+  const validEmail =
+    /^\S+@\S+\.\S+$/.test(form.email.trim());
+
+  const canSubmit =
+    validName &&
+    validEmail &&
+    passwordValid &&
+    passwordsMatch &&
+    DEPARTMENTS.includes(form.department) &&
+    !submitting;
+
+  const set = (key) => (e) => {
+    const value = e.target.value;
+
+    setForm(previous => ({
+      ...previous,
+      [key]: value,
+    }));
+
+    setServerError('');
+    setSuccess('');
+  };
+
+  const touch = (key) => () => {
+    setTouched(previous => ({
+      ...previous,
+      [key]: true,
+    }));
   };
 
   const onSubmit = async (e) => {
     e.preventDefault();
+
+    if (!canSubmit) return;
+
+    setSubmitting(true);
     setServerError('');
     setSuccess('');
-    if (!validate()) return;
-    setSubmitting(true);
+
     try {
       const { data } = await api.post('/admin/officers', {
         name: form.name.trim(),
@@ -66,76 +132,248 @@ function OfficerForm({ onCreated, onClose }) {
         password: form.password,
         department: form.department,
       });
+
       setSuccess(data.message || 'Officer created successfully.');
-      setForm({ name: '', email: '', password: '', department: 'roads' });
+      setForm(initialForm);
+      setTouched({});
+      setShowRules(false);
+      setShowPassword(false);
+      setShowConfirm(false);
+
       onCreated(data.officer);
     } catch (error) {
-      setServerError(apiErrorMessage(error, 'Could not create officer.'));
+      setServerError(
+        apiErrorMessage(error, 'Could not create officer.')
+      );
     } finally {
       setSubmitting(false);
     }
   };
 
+  function passwordField(key, label, visible, toggle) {
+    return (
+      <div className="field">
+        <label htmlFor={`officer-${key}`} style={{ fontWeight: 600 }}>
+          {label}
+        </label>
+
+        <div className="input-wrap">
+          <input
+            id={`officer-${key}`}
+            type={visible ? 'text' : 'password'}
+            autoComplete="new-password"
+            value={form[key]}
+            onChange={set(key)}
+            onFocus={() => setShowRules(true)}
+            onBlur={touch(key)}
+            className="input-with-toggle"
+            placeholder={key === 'password'
+              ? 'Create password'
+              : 'Repeat password'}
+            aria-invalid={
+              key === 'password'
+                ? Boolean(touched.password && !passwordValid)
+                : Boolean(touched.confirm && !passwordsMatch)
+            }
+          />
+
+          <button
+            type="button"
+            className="password-toggle"
+            onClick={toggle}
+            aria-label={`${visible ? 'Hide' : 'Show'} ${label.toLowerCase()}`}
+          >
+            {visible ? <EyeOff size={16} /> : <Eye size={16} />}
+          </button>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <form onSubmit={onSubmit} noValidate>
       {serverError && (
-        <div className="alert alert-error" role="alert" style={{ marginTop: 0 }}>
-          <AlertCircle size={16} /> <span>{serverError}</span>
+        <div className="alert alert-error" role="alert">
+          <AlertCircle size={16} />
+          <span>{serverError}</span>
         </div>
       )}
+
       {success && (
-        <div className="alert alert-success" role="status" style={{ marginTop: 0 }}>
-          <CheckCircle2 size={16} /> <span>{success}</span>
+        <div className="alert alert-success" role="status">
+          <CheckCircle2 size={16} />
+          <span>{success}</span>
         </div>
       )}
 
       <div className="form-grid" style={{ marginTop: '0.5rem' }}>
         <label className="field">
           <span>Full name</span>
-          <input type="text" autoComplete="off" value={form.name} onChange={set('name')}
-            placeholder="Officer name" aria-invalid={Boolean(errors.name)} />
-          {errors.name && <small className="field-error">{errors.name}</small>}
+          <input
+            type="text"
+            autoComplete="off"
+            value={form.name}
+            maxLength={50}
+            onChange={set('name')}
+            onBlur={touch('name')}
+            placeholder="Officer name"
+          />
+
+          {touched.name && !validName && (
+            <small className="field-error">
+              Name must contain 2–50 characters.
+            </small>
+          )}
         </label>
 
         <label className="field">
           <span>Email</span>
-          <input type="email" autoComplete="off" value={form.email} onChange={set('email')}
-            placeholder="officer@example.com" aria-invalid={Boolean(errors.email)} />
-          {errors.email && <small className="field-error">{errors.email}</small>}
+          <input
+            type="email"
+            autoComplete="off"
+            value={form.email}
+            onChange={set('email')}
+            onBlur={touch('email')}
+            placeholder="officer@example.com"
+          />
+
+          {touched.email && !validEmail && (
+            <small className="field-error">
+              Enter a valid email address.
+            </small>
+          )}
         </label>
 
-        <label className="field">
-          <span>Password (min. 12 characters)</span>
-          <div className="input-wrap">
-            <input type={showPassword ? 'text' : 'password'} autoComplete="new-password"
-              value={form.password} onChange={set('password')} className="input-with-toggle"
-              placeholder="Strong password" aria-invalid={Boolean(errors.password)} />
-            <button type="button" className="password-toggle"
-              onClick={() => setShowPassword((v) => !v)}
-              aria-label={showPassword ? 'Hide password' : 'Show password'}>
-              {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
-            </button>
+        {passwordField(
+          'password',
+          'Password',
+          showPassword,
+          () => setShowPassword(v => !v)
+        )}
+
+        {passwordField(
+          'confirm',
+          'Confirm password',
+          showConfirm,
+          () => setShowConfirm(v => !v)
+        )}
+
+        {(showRules || form.password.length > 0) && (
+          <div style={{
+            gridColumn: '1 / -1',
+            padding: '12px',
+            background: '#f8fafc',
+            border: '1px solid #e2e8f0',
+            borderRadius: '8px',
+          }}>
+            <div style={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              marginBottom: '10px',
+              fontSize: '13px',
+            }}>
+              <strong>Password requirements</strong>
+              <span>{score}/5 met</span>
+            </div>
+
+            <div style={{
+              display: 'flex',
+              gap: '5px',
+              marginBottom: '12px',
+            }}>
+              {rules.map((rule, index) => (
+                <div
+                  key={rule.label}
+                  style={{
+                    flex: 1,
+                    height: '5px',
+                    borderRadius: '4px',
+                    background: index < score
+                      ? passwordValid
+                        ? '#16a34a'
+                        : score >= 3 ? '#eab308' : '#ef4444'
+                      : '#e2e8f0',
+                  }}
+                />
+              ))}
+            </div>
+
+            {rules.map(rule => (
+              <div key={rule.label} style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '8px',
+                marginBottom: '6px',
+                fontSize: '12px',
+                color: rule.valid ? '#15803d' : '#64748b',
+              }}>
+                {rule.valid
+                  ? <CheckCircle2 size={15} />
+                  : <span style={{
+                      width: '15px',
+                      height: '15px',
+                      border: '1px solid currentColor',
+                      borderRadius: '50%',
+                    }} />}
+
+                {rule.label}
+              </div>
+            ))}
+
+            {tooLong && (
+              <small className="field-error">
+                Password exceeds 72 bytes.
+              </small>
+            )}
+
+            {(form.confirm.length > 0 || touched.confirm) && (
+              <p aria-live="polite" style={{
+                marginTop: '8px',
+                fontSize: '12px',
+                color: passwordsMatch ? '#15803d' : '#dc2626',
+              }}>
+                {passwordsMatch
+                  ? 'Passwords match'
+                  : 'Passwords do not match'}
+              </p>
+            )}
           </div>
-          {errors.password && <small className="field-error">{errors.password}</small>}
-        </label>
+        )}
 
         <label className="field">
           <span>Department</span>
-          <select value={form.department} onChange={set('department')} aria-invalid={Boolean(errors.department)}>
-            {DEPARTMENTS.map((d) => (
-              <option key={d} value={d}>{capitalize(d)}</option>
+
+          <select
+            value={form.department}
+            onChange={set('department')}
+          >
+            {DEPARTMENTS.map(d => (
+              <option key={d} value={d}>
+                {capitalize(d)}
+              </option>
             ))}
           </select>
-          {errors.department && <small className="field-error">{errors.department}</small>}
         </label>
       </div>
 
       <div className="modal-actions">
-        <button type="button" className="btn btn-outline" onClick={onClose} disabled={submitting}>
+        <button
+          type="button"
+          className="btn btn-outline"
+          onClick={onClose}
+          disabled={submitting}
+        >
           Cancel
         </button>
-        <button type="submit" className="btn btn-primary" disabled={submitting}>
-          {submitting ? <><Loader2 size={16} className="spin" /> Creating…</> : <><UserPlus size={16} /> Create officer</>}
+
+        <button
+          type="submit"
+          className="btn btn-primary"
+          disabled={!canSubmit}
+        >
+          {submitting
+            ? <><Loader2 size={16} className="spin" /> Creating…</>
+            : <><UserPlus size={16} /> Create officer</>}
         </button>
       </div>
     </form>

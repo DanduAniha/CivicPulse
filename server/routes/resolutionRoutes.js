@@ -4,12 +4,16 @@ const {
   updateOfficerStatus,
   confirmResolution,
   getAnalytics,
+  getFeedback,
+  submitFeedback,
 } = require('../controllers/resolutionController');
 
 const {
   protect,
   authorize,
 } = require('../middleware/authMiddleware');
+
+const { uploadComplaintPhotos } = require('../middleware/uploadMiddleware');
 
 const router = express.Router();
 
@@ -28,6 +32,7 @@ router.patch(
   protect,
   authorize('departmentOfficer'),
   validateId,
+  uploadComplaintPhotos,
   updateOfficerStatus
 );
 
@@ -44,6 +49,22 @@ router.get(
   protect,
   authorize('admin'),
   getAnalytics
+);
+
+router.get(
+  '/:id/feedback',
+  protect,
+  authorize('citizen', 'departmentOfficer'),
+  validateId,
+  getFeedback
+);
+
+router.patch(
+  '/:id/feedback',
+  protect,
+  authorize('citizen'),
+  validateId,
+  submitFeedback
 );
 
 module.exports = router;

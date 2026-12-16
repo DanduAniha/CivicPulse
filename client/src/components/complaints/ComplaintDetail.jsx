@@ -1,3 +1,6 @@
+import ComplaintFeedback from './ComplaintFeedback';
+import ResolutionEvidence from './ResolutionEvidence';
+import CopyReference from './CopyReference';
 import { useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import ResolutionActions from './ResolutionActions';
@@ -55,19 +58,13 @@ export default function ComplaintDetail({ complaint: sourceComplaint, onClose, s
       <dl className="detail-list">
         <div><dt><MapPin size={14} /> Location</dt><dd>{locationLine}</dd></div>
         <div><dt><CalendarDays size={14} /> Submitted</dt><dd>{formatDate(complaint.createdAt)}</dd></div>
-        <div><dt><Hash size={14} /> Reference</dt><dd>{complaint.referenceId}</dd></div>
+        <div><dt><Hash size={14} /> Reference</dt><dd><CopyReference referenceId={complaint.referenceId} /></dd></div>
         {showReporter && complaint.reporterName && (
           <div><dt><User size={14} /> Reported by</dt><dd>{complaint.reporterName}</dd></div>
         )}
       </dl>
 
-      {complaint.photos?.length > 0 && (
-        <div className="complaint-photos large" style={{ marginTop: '1rem' }}>
-          {complaint.photos.map((p) => (
-            <img key={p} src={photoUrl(p)} alt="Complaint" />
-          ))}
-        </div>
-      )}
+      <ResolutionEvidence complaint={complaint} />
 
       {complaint.statusHistory?.length > 0 && (
         <div style={{ marginTop: '1.25rem' }}>
@@ -111,6 +108,23 @@ export default function ComplaintDetail({ complaint: sourceComplaint, onClose, s
           }}
         />
       )}
+      {!onSupportChange &&
+        user?.role === 'citizen' &&
+        complaint.status === 'closed' && (
+          <ComplaintFeedback
+            key={complaint._id}
+            complaint={complaint}
+          />
+        )}
+      {user?.role === 'departmentOfficer' &&
+        user.department === complaint.assignedDepartment &&
+        complaint.status === 'closed' && (
+          <ComplaintFeedback
+            key={complaint._id}
+            complaint={complaint}
+            readOnly
+          />
+        )}
     </Modal>
   );
 }

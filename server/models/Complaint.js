@@ -36,6 +36,10 @@ const statusHistorySchema = new mongoose.Schema({
     default: Date.now,
   },
   note: String,
+  resolutionPhotos: {
+    type: [String],
+    default: undefined,
+  },
 }, { _id: false });
 
 const complaintSchema = new mongoose.Schema({
@@ -123,6 +127,29 @@ const complaintSchema = new mongoose.Schema({
     type: Number,
     default: 0,
     min: 0,
+  },
+  feedback: {
+    type: new mongoose.Schema({
+      rating: {
+        type: Number,
+        required: true,
+        min: 1,
+        max: 5,
+        validate: Number.isInteger,
+      },
+      comment: {
+        type: String,
+        trim: true,
+        maxlength: 500,
+        default: '',
+      },
+      submittedAt: {
+        type: Date,
+        default: Date.now,
+      },
+    }, { _id: false }),
+    default: undefined,
+    select: false,
   },
   statusHistory: [statusHistorySchema],
   createdAt: {

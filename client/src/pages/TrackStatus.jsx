@@ -1,3 +1,4 @@
+import CopyReference from '../components/complaints/CopyReference';
 import { useCallback, useEffect, useState } from 'react';
 import { Search, Loader2, AlertCircle, SearchCheck, LayoutDashboard, Camera, ClipboardList, Users } from 'lucide-react';
 import DashboardLayout from '../components/dashboard/DashboardLayout';
@@ -137,7 +138,7 @@ export default function TrackStatus() {
                   <div>
                     <div className="cell-main">{c.title}</div>
                     <div className="cell-sub">
-                      {categoryLabel(c.category)} · {c.referenceId} · {formatDate(c.createdAt)}
+                      {categoryLabel(c.category)} · <CopyReference referenceId={c.referenceId} /> · {formatDate(c.createdAt)}
                     </div>
                   </div>
                   <div className="row-actions">

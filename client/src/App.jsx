@@ -1,3 +1,5 @@
+import ToastHost from './components/ToastHost';
+import ProfilePage from './pages/ProfilePage';
 import AdminAnalytics from './pages/AdminAnalytics';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
@@ -26,6 +28,7 @@ export default function App() {
   return (
     <AuthProvider>
       <BrowserRouter>
+        <ToastHost />
         <Routes>
 
           {/* Public Routes */}
@@ -171,6 +174,34 @@ export default function App() {
           <Route
             path="*"
             element={<Navigate to="/" replace />}
+          />
+
+        
+          <Route
+            path="/citizen/profile"
+            element={
+              <ProtectedRoute role="citizen">
+                <ProfilePage />
+              </ProtectedRoute>
+            }
+          />
+
+          <Route
+            path="/admin/profile"
+            element={
+              <ProtectedRoute role="admin">
+                <ProfilePage />
+              </ProtectedRoute>
+            }
+          />
+
+          <Route
+            path="/officer/profile"
+            element={
+              <ProtectedRoute role="departmentOfficer">
+                <ProfilePage />
+              </ProtectedRoute>
+            }
           />
 
         </Routes>
