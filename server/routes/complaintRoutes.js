@@ -93,4 +93,7 @@ router.get(
   getComplaint
 );
 
+router.use(require('./supportRoutes'));
+router.use('/workflow', require('./departmentWorkflowRoutes'));
+router.use('/resolution', require('./resolutionRoutes'));
 module.exports = router;

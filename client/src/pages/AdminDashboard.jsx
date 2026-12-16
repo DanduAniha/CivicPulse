@@ -23,7 +23,7 @@ const NAV_ITEMS = [
   { key: 'admin-overview', to: '/admin', label: 'Overview', icon: LayoutDashboard },
   { key: 'admin-officers', to: '/admin/officers', label: 'Officers', icon: Users },
   { key: 'admin-complaints', to: '/admin/complaints', label: 'Complaints', icon: ClipboardList },
-  { key: 'admin-analytics', to: '/admin/analytics', label: 'Analytics', icon: BarChart3, badge: 'Phase E' },
+  { key: 'admin-analytics', to: '/admin/analytics', label: 'Analytics', icon: BarChart3 },
 ];
 
 function capitalize(value = '') {
@@ -446,6 +446,13 @@ export default function AdminDashboard({ section = 'overview' }) {
           complaint={selectedComplaint}
           onClose={() => setSelectedComplaint(null)}
           showReporter
+          onAssignmentChange={(updated) => {
+            setSelectedComplaint(current =>
+              current?._id === updated._id
+                ? { ...current, assignedDepartment: updated.assignedDepartment }
+                : current
+            );
+          }}
         />
       )}
       </>

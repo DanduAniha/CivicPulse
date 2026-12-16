@@ -14,6 +14,7 @@ export default function ComplaintList({
   emptyTitle = 'No complaints found',
   emptyMessage = 'Try different filters, or check back later.',
   showStatusFilter = true,
+  refreshKey = 0,
 }) {
   const [items, setItems] = useState(null);
   const [page, setPage] = useState(1);
@@ -46,7 +47,17 @@ export default function ComplaintList({
     setItems(null);
     load(1);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [category, status]);
+  }, [category, status, refreshKey]);
+
+  useEffect(() => {
+    const refresh = () => load(page);
+
+    window.addEventListener('civicpulse:complaint-updated', refresh);
+
+    return () => {
+      window.removeEventListener('civicpulse:complaint-updated', refresh);
+    };
+  }, [load, page]);
 
   const applySearch = () => {
     setItems(null);

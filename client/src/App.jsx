@@ -1,3 +1,4 @@
+import AdminAnalytics from './pages/AdminAnalytics';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 
@@ -132,9 +133,13 @@ export default function App() {
           />
 
           <Route
-            path="/admin/analytics"
-            element={<Navigate to="/admin" replace />}
-          />
+  path="/admin/analytics"
+  element={
+    <ProtectedRoute role="admin">
+      <AdminAnalytics />
+    </ProtectedRoute>
+  }
+/>
 
           <Route
             path="/admin/:section"
@@ -153,9 +158,13 @@ export default function App() {
           />
 
           <Route
-            path="/officer/:section"
-            element={<Navigate to="/officer" replace />}
-          />
+  path="/officer/:section"
+  element={
+    <ProtectedRoute role="departmentOfficer">
+      <OfficerDashboard />
+    </ProtectedRoute>
+  }
+/>
 
           {/* Fallback Route */}
 

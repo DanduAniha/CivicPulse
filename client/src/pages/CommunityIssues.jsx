@@ -18,6 +18,21 @@ export default function CommunityIssues() {
   const [params] = useSearchParams();
   const highlightId = params.get('highlight');
   const [selected, setSelected] = useState(null);
+  const [refreshKey, setRefreshKey] = useState(0);
+
+  function handleSupportChange(data) {
+    setSelected(current =>
+      current?._id === data.complaintId
+        ? {
+            ...current,
+            voteCount: data.voteCount,
+            priorityScore: data.priorityScore,
+          }
+        : current
+    );
+
+    setRefreshKey(value => value + 1);
+  }
 
   const fetchCommunity = useCallback(
     async (pageParams) => (await api.get('/complaints', { params: pageParams })).data,
@@ -40,15 +55,22 @@ export default function CommunityIssues() {
     <DashboardLayout
       items={NAV_ITEMS}
       title="Community issues"
-      subtitle="Open issues reported by citizens. Supporting them arrives with voting in Phase D."
+      subtitle="Explore community issues and support complaints that need attention."
     >
       <ComplaintList
         fetchPage={fetchCommunity}
+        refreshKey={refreshKey}
         onSelect={setSelected}
         emptyTitle="No community issues yet"
         emptyMessage="Be the first to report an issue in your area."
       />
-      {selected && <ComplaintDetail complaint={selected} onClose={() => setSelected(null)} />}
+      {selected && (
+        <ComplaintDetail
+          complaint={selected}
+          onClose={() => setSelected(null)}
+          onSupportChange={handleSupportChange}
+        />
+      )}
     </DashboardLayout>
   );
 }

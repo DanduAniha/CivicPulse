@@ -46,6 +46,35 @@ export default function TrackStatus() {
     searchMine('');
   }, [searchMine]);
 
+  useEffect(() => {
+    const handleUpdate = (event) => {
+      const data = event.detail;
+
+      if (!data?.complaintId) {
+        searchMine(query);
+        return;
+      }
+
+      const updateComplaint = complaint =>
+        complaint?._id === data.complaintId
+          ? {
+              ...complaint,
+              status: data.status,
+              statusHistory: data.statusHistory,
+            }
+          : complaint;
+
+      setResults(previous => previous.map(updateComplaint));
+      setSelected(updateComplaint);
+    };
+
+    window.addEventListener('civicpulse:complaint-updated', handleUpdate);
+
+    return () => {
+      window.removeEventListener('civicpulse:complaint-updated', handleUpdate);
+    };
+  }, [query, searchMine]);
+
   return (
     <DashboardLayout
       items={NAV_ITEMS}
@@ -90,6 +119,18 @@ export default function TrackStatus() {
         <div className="track-list">
           {results.map((c) => {
             const stageIdx = STAGE_ORDER.indexOf(c.status === 'closed' ? 'resolved' : c.status);
+
+            const reopened =
+              c.status === 'in_review' &&
+              c.statusHistory?.some(h => h.status === 'resolved');
+
+            const displayStatus = reopened
+              ? 'Reopened'
+              : STATUS_LABELS[c.status] || c.status;
+
+            const displayTone = reopened
+              ? 'badge-warn'
+              : STATUS_TONES[c.status] || 'badge-dept';
             return (
               <article key={c._id} className="card track-card">
                 <div className="track-head">
@@ -100,19 +141,19 @@ export default function TrackStatus() {
                     </div>
                   </div>
                   <div className="row-actions">
-                    <span className={`badge ${STATUS_TONES[c.status] || 'badge-dept'}`}>
-                      <span className="dot" /> {STATUS_LABELS[c.status] || c.status}
+                    <span className={`badge ${displayTone}`}>
+                      <span className="dot" /> {displayStatus}
                     </span>
                     <button type="button" className="btn btn-outline btn-sm" onClick={() => setSelected(c)}>
                       Details &amp; history
                     </button>
                   </div>
                 </div>
-                <ol className="stage-track" aria-label={`Status: ${STATUS_LABELS[c.status] || c.status}`}>
+                <ol className="stage-track" aria-label={`Status: ${displayStatus}`}>
                   {STAGE_ORDER.map((stage, i) => (
                     <li key={stage} className={`stage${i <= stageIdx ? ' done' : ''}${i === stageIdx ? ' current' : ''}`}>
                       <span className="stage-dot" />
-                      <span>{STAGE_LABELS[stage]}</span>
+                      <span>{reopened && stage === 'in_review' ? 'Reopened' : STAGE_LABELS[stage]}</span>
                     </li>
                   ))}
                 </ol>

@@ -1,5 +1,10 @@
+import { useState } from 'react';
+import { useAuth } from '../../context/AuthContext';
+import ResolutionActions from './ResolutionActions';
 import { MapPin, CalendarDays, ThumbsUp, Hash, Building2, User } from 'lucide-react';
 import Modal from '../dashboard/Modal';
+import DepartmentAssignment from './DepartmentAssignment';
+import SupportButton from './SupportButton';
 import {
   categoryLabel, formatDate, addressText, photoUrl,
   STATUS_LABELS, STATUS_TONES,
@@ -7,7 +12,20 @@ import {
 
 // Read-only detail modal. `supportAction` (Phase D voting) is NOT rendered
 // as a working button here — Phase C only prepares the integration point.
-export default function ComplaintDetail({ complaint, onClose, showReporter = false }) {
+export default function ComplaintDetail({ complaint: sourceComplaint, onClose, showReporter = false, onSupportChange, onAssignmentChange }) {
+  const { user } = useAuth();
+  const [resolutionUpdate, setResolutionUpdate] = useState(null);
+
+  const complaint =
+    resolutionUpdate && sourceComplaint &&
+    resolutionUpdate.complaintId === sourceComplaint._id
+      ? {
+          ...sourceComplaint,
+          status: resolutionUpdate.status,
+          statusHistory: resolutionUpdate.statusHistory,
+        }
+      : sourceComplaint;
+
   if (!complaint) return null;
 
   // Raw GPS coordinates are kept internal (duplicate matching only) and are
@@ -65,10 +83,34 @@ export default function ComplaintDetail({ complaint, onClose, showReporter = fal
         </div>
       )}
 
-      <p className="muted small" style={{ marginTop: '1rem' }}>
-        Supporting this issue with a vote arrives in Phase D. You can already reference
-        <strong> {complaint.referenceId} </strong> when contacting the department.
-      </p>
+      {onAssignmentChange && (
+        <DepartmentAssignment
+          key={complaint._id}
+          complaint={complaint}
+          onChange={onAssignmentChange}
+        />
+      )}
+
+      {onSupportChange && (
+        <SupportButton
+          key={complaint._id}
+          complaintId={complaint._id}
+          onChange={onSupportChange}
+        />
+      )}
+      {!onSupportChange && (
+        <ResolutionActions
+          key={complaint._id}
+          complaint={complaint}
+          user={user}
+          onChange={(data) => {
+            setResolutionUpdate(data);
+            window.dispatchEvent(
+              new CustomEvent('civicpulse:complaint-updated', { detail: data })
+            );
+          }}
+        />
+      )}
     </Modal>
   );
 }
