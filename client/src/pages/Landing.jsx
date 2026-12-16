@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import {
   Megaphone, MapPin, Camera, ThumbsUp, Gauge, Building2, ClipboardCheck,
-  ArrowRight, CheckCircle2,
+  ArrowRight, Trash2, Droplets, Lightbulb, Waves,
 } from 'lucide-react';
 import { useAuth, roleHome } from '../context/AuthContext';
 
@@ -14,10 +14,11 @@ const STEPS = [
 
 const CATEGORIES = [
   { icon: Building2, label: 'Roads' },
-  { icon: CheckCircle2, label: 'Garbage & sanitation' },
-  { icon: MapPin, label: 'Water leakage' },
-  { icon: Gauge, label: 'Streetlights' },
-  { icon: ClipboardCheck, label: 'Drainage' },
+  { icon: Trash2, label: 'Garbage & sanitation' },
+  { icon: Droplets, label: 'Water leakage' },
+  { icon: Lightbulb, label: 'Streetlights' },
+  { icon: Waves, label: 'Drainage' },
+  { icon: Gauge, label: 'Other civic issues' },
 ];
 
 export default function Landing() {
@@ -26,7 +27,7 @@ export default function Landing() {
   return (
     <main className="landing">
       <section className="hero">
-        <p className="hero-eyebrow"><Megaphone size={16} /> Civic issue reporting &amp; resolution</p>
+        <p className="hero-eyebrow"><Megaphone size={15} /> Civic issue reporting &amp; resolution</p>
         <h1>See a problem in your city?<br />Report it. Track it. Get it fixed.</h1>
         <p className="hero-sub">
           CivicPulse connects citizens, department officers, and administrators — with photo
@@ -50,10 +51,11 @@ export default function Landing() {
 
       <section className="section">
         <h2>How it works</h2>
+        <p className="section-sub">Four steps from street-level problem to resolved issue.</p>
         <div className="grid-cards">
           {STEPS.map(({ icon: Icon, title, text }) => (
             <article className="card feature-card" key={title}>
-              <div className="feature-icon"><Icon size={22} /></div>
+              <div className="feature-icon"><Icon size={21} /></div>
               <h3>{title}</h3>
               <p className="muted">{text}</p>
             </article>
@@ -63,15 +65,15 @@ export default function Landing() {
 
       <section className="section">
         <h2>What you can report</h2>
+        <p className="section-sub">
+          Reports are routed to the right department and prioritised by severity, votes, and age —
+          so the most urgent issues get attention first.
+        </p>
         <div className="chip-row">
           {CATEGORIES.map(({ icon: Icon, label }) => (
             <span className="chip" key={label}><Icon size={16} /> {label}</span>
           ))}
         </div>
-        <p className="muted">
-          Reports are routed to the right department, prioritised by severity, votes, and age —
-          so the most urgent issues get attention first.
-        </p>
       </section>
     </main>
   );

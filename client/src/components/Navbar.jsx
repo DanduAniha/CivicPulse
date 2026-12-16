@@ -1,5 +1,5 @@
 import { Link, NavLink, useNavigate } from 'react-router-dom';
-import { Landmark, LogOut, LayoutDashboard, ShieldCheck, Building2, Users } from 'lucide-react';
+import { Landmark, LogOut, LayoutDashboard } from 'lucide-react';
 import { useAuth, roleHome } from '../context/AuthContext';
 
 const ROLE_LABEL = {
@@ -8,6 +8,11 @@ const ROLE_LABEL = {
   departmentOfficer: 'Department Officer',
 };
 
+function initials(name = '') {
+  return name.split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0].toUpperCase()).join('') || '?';
+}
+
+// Public header — rendered only by PublicLayout (/, /login, /register).
 export default function Navbar() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
@@ -20,8 +25,11 @@ export default function Navbar() {
   return (
     <header className="navbar">
       <Link to="/" className="brand">
-        <span className="brand-mark"><Landmark size={20} /></span>
-        <span>CivicPulse</span>
+        <span className="brand-mark"><Landmark size={19} /></span>
+        <span>
+          CivicPulse
+          <span className="brand-sub">Civic issue platform</span>
+        </span>
       </Link>
 
       <nav className="nav-links" aria-label="Primary">
@@ -30,25 +38,15 @@ export default function Navbar() {
             <NavLink to={roleHome(user.role)} className="nav-link">
               <LayoutDashboard size={16} /> Dashboard
             </NavLink>
-            {user.role === 'admin' && (
-              <span className="nav-link nav-link-static">
-                <ShieldCheck size={16} /> Admin
-              </span>
-            )}
-            {user.role === 'departmentOfficer' && user.department && (
-              <span className="nav-link nav-link-static">
-                <Building2 size={16} /> {user.department}
-              </span>
-            )}
             <span className="nav-user">
-              <Users size={16} />
+              <span className="avatar" aria-hidden="true">{initials(user.name)}</span>
               <span className="nav-user-text">
                 <strong>{user.name}</strong>
                 <small>{ROLE_LABEL[user.role] || user.role}</small>
               </span>
             </span>
-            <button type="button" className="btn btn-ghost" onClick={handleLogout}>
-              <LogOut size={16} /> Logout
+            <button type="button" className="btn btn-outline btn-sm" onClick={handleLogout}>
+              <LogOut size={15} /> Logout
             </button>
           </>
         ) : (

@@ -30,6 +30,9 @@ exports.errorHandler = (error, req, res, next) => {
     }
 
     console.error(error.name);
+    console.error("Error message:", error.message);
+console.error("Error code:", error.code);
+console.error("Error stack:", error.stack);
 
     res.status(500).json({
         message: 'Internal server error'

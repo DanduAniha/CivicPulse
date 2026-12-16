@@ -53,9 +53,10 @@ export default function Register() {
   return (
     <div className="auth-shell">
       <form className="card auth-card" onSubmit={onSubmit} noValidate>
-        <div className="auth-icon"><UserPlus size={22} /></div>
+        <div className="auth-icon"><UserPlus size={21} /></div>
         <h1>Create your account</h1>
         <p className="muted">Register as a citizen to report and track civic issues.</p>
+
 
         <div className="alert alert-info">
           <ShieldCheck size={16} />

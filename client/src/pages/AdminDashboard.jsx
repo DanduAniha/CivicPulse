@@ -2,23 +2,35 @@ import { useEffect, useMemo, useState } from 'react';
 import {
   LayoutDashboard, Users, BarChart3, UserPlus, Search, Building2,
   Loader2, AlertCircle, CheckCircle2, Ban, UserCheck, Eye, EyeOff,
+  RefreshCw, X, ClipboardList,
 } from 'lucide-react';
 import DashboardLayout from '../components/dashboard/DashboardLayout';
 import StatCard from '../components/dashboard/StatCard';
 import EmptyState from '../components/dashboard/EmptyState';
 import PendingNotice from '../components/dashboard/PendingNotice';
+import Modal from '../components/dashboard/Modal';
+import ActionMenu from '../components/dashboard/ActionMenu';
+import ComplaintList from '../components/complaints/ComplaintList';
+import ComplaintDetail from '../components/complaints/ComplaintDetail';
+import { CATEGORY_DEPARTMENTS, categoryLabel, STATUS_LABELS, STATUS_TONES } from '../components/complaints/complaintMeta';
 import { useAuth } from '../context/AuthContext';
 import api, { apiErrorMessage } from '../services/api';
 
 const DEPARTMENTS = ['roads', 'sanitation', 'water', 'streetlights', 'drainage'];
 
+// Unique sidebar destinations → exactly one item highlights at a time.
 const NAV_ITEMS = [
-  { to: '/admin', label: 'Overview', icon: LayoutDashboard, end: true },
-  { to: '/admin', label: 'Officers', icon: Users, end: true },
-  { to: '/admin', label: 'Analytics', icon: BarChart3, end: true },
+  { key: 'admin-overview', to: '/admin', label: 'Overview', icon: LayoutDashboard },
+  { key: 'admin-officers', to: '/admin/officers', label: 'Officers', icon: Users },
+  { key: 'admin-complaints', to: '/admin/complaints', label: 'Complaints', icon: ClipboardList },
+  { key: 'admin-analytics', to: '/admin/analytics', label: 'Analytics', icon: BarChart3, badge: 'Phase E' },
 ];
 
-function OfficerForm({ onCreated }) {
+function capitalize(value = '') {
+  return value.charAt(0).toUpperCase() + value.slice(1);
+}
+
+function OfficerForm({ onCreated, onClose }) {
   const [form, setForm] = useState({ name: '', email: '', password: '', department: 'roads' });
   const [errors, setErrors] = useState({});
   const [serverError, setServerError] = useState('');
@@ -65,22 +77,19 @@ function OfficerForm({ onCreated }) {
   };
 
   return (
-    <form className="card panel" onSubmit={onSubmit} noValidate>
-      <h2><UserPlus size={18} /> Create department officer</h2>
-      <p className="muted small">The officer signs in with the email and password you set here.</p>
-
+    <form onSubmit={onSubmit} noValidate>
       {serverError && (
-        <div className="alert alert-error" role="alert">
+        <div className="alert alert-error" role="alert" style={{ marginTop: 0 }}>
           <AlertCircle size={16} /> <span>{serverError}</span>
         </div>
       )}
       {success && (
-        <div className="alert alert-success" role="status">
+        <div className="alert alert-success" role="status" style={{ marginTop: 0 }}>
           <CheckCircle2 size={16} /> <span>{success}</span>
         </div>
       )}
 
-      <div className="form-grid">
+      <div className="form-grid" style={{ marginTop: '0.5rem' }}>
         <label className="field">
           <span>Full name</span>
           <input type="text" autoComplete="off" value={form.name} onChange={set('name')}
@@ -114,16 +123,21 @@ function OfficerForm({ onCreated }) {
           <span>Department</span>
           <select value={form.department} onChange={set('department')} aria-invalid={Boolean(errors.department)}>
             {DEPARTMENTS.map((d) => (
-              <option key={d} value={d}>{d}</option>
+              <option key={d} value={d}>{capitalize(d)}</option>
             ))}
           </select>
           {errors.department && <small className="field-error">{errors.department}</small>}
         </label>
       </div>
 
-      <button type="submit" className="btn btn-primary" disabled={submitting}>
-        {submitting ? <><Loader2 size={16} className="spin" /> Creating…</> : <><UserPlus size={16} /> Create officer</>}
-      </button>
+      <div className="modal-actions">
+        <button type="button" className="btn btn-outline" onClick={onClose} disabled={submitting}>
+          Cancel
+        </button>
+        <button type="submit" className="btn btn-primary" disabled={submitting}>
+          {submitting ? <><Loader2 size={16} className="spin" /> Creating…</> : <><UserPlus size={16} /> Create officer</>}
+        </button>
+      </div>
     </form>
   );
 }
@@ -139,7 +153,6 @@ function OfficerRow({ officer, onStatusChange }) {
       const { data } = await api.patch(`/admin/officers/${officer._id}/status`, { status });
       onStatusChange(data.officer);
     } catch (error) {
-      // Surface via the dashboard list handler; keep row interactive.
       onStatusChange(null, apiErrorMessage(error, 'Status update failed.'));
     } finally {
       setBusy(false);
@@ -150,51 +163,59 @@ function OfficerRow({ officer, onStatusChange }) {
   return (
     <tr>
       <td>
-        <strong>{officer.name}</strong>
-        <div className="muted small">{officer.email}</div>
+        <div className="cell-main">{officer.name}</div>
+        <div className="cell-sub">{officer.email}</div>
       </td>
-      <td className="capitalize">{officer.department || '—'}</td>
+      <td>
+        <span className="badge badge-dept">{capitalize(officer.department || '') || '—'}</span>
+      </td>
       <td>
         <span className={`badge ${isActive ? 'badge-active' : 'badge-inactive'}`}>
-          {officer.status}
+          <span className="dot" /> {capitalize(officer.status)}
         </span>
       </td>
-      <td className="row-actions">
-        {isActive ? (
-          confirming ? (
+      <td>
+        <div className="row-actions" style={{ justifyContent: 'flex-end' }}>
+          {confirming ? (
             <>
-              <span className="muted small">Deactivate?</span>
+              <span className="muted small">Deactivate officer?</span>
               <button type="button" className="btn btn-danger btn-sm" disabled={busy}
                 onClick={() => changeStatus('inactive')}>
                 {busy ? <Loader2 size={14} className="spin" /> : 'Confirm'}
               </button>
-              <button type="button" className="btn btn-ghost btn-sm" disabled={busy}
+              <button type="button" className="btn btn-outline btn-sm" disabled={busy}
                 onClick={() => setConfirming(false)}>Cancel</button>
             </>
           ) : (
-            <button type="button" className="btn btn-ghost btn-sm" onClick={() => setConfirming(true)}>
-              <Ban size={14} /> Deactivate
-            </button>
-          )
-        ) : (
-          <button type="button" className="btn btn-outline btn-sm" disabled={busy}
-            onClick={() => changeStatus('active')}>
-            {busy ? <Loader2 size={14} className="spin" /> : <><UserCheck size={14} /> Activate</>}
-          </button>
-        )}
+            <ActionMenu label={`Actions for ${officer.name}`}>
+              {isActive ? (
+                <button type="button" className="menu-item danger" onClick={() => setConfirming(true)}>
+                  <Ban size={15} /> Deactivate
+                </button>
+              ) : (
+                <button type="button" className="menu-item" disabled={busy}
+                  onClick={() => changeStatus('active')}>
+                  {busy ? <Loader2 size={15} className="spin" /> : <UserCheck size={15} />} Activate
+                </button>
+              )}
+            </ActionMenu>
+          )}
+        </div>
       </td>
     </tr>
   );
 }
 
-export default function AdminDashboard() {
+export default function AdminDashboard({ section = 'overview' }) {
   const { user } = useAuth();
+  const [selectedComplaint, setSelectedComplaint] = useState(null);
   const [officers, setOfficers] = useState(null); // null = loading
   const [loadError, setLoadError] = useState('');
   const [actionError, setActionError] = useState('');
   const [search, setSearch] = useState('');
   const [deptFilter, setDeptFilter] = useState('all');
   const [statusFilter, setStatusFilter] = useState('all');
+  const [createOpen, setCreateOpen] = useState(false);
 
   const loadOfficers = async () => {
     setLoadError('');
@@ -213,6 +234,7 @@ export default function AdminDashboard() {
 
   const handleCreated = (officer) => {
     if (officer) setOfficers((list) => [officer, ...(list || [])]);
+    // Keep the modal open to show the success message; user closes it.
   };
 
   const handleStatusChange = (updated, error) => {
@@ -243,34 +265,82 @@ export default function AdminDashboard() {
     return counts;
   }, [officers]);
 
+  const total = officers ? officers.length : 0;
   const activeCount = (officers || []).filter((o) => o.status === 'active').length;
+  const inactiveCount = (officers || []).filter((o) => o.status === 'inactive').length;
+
+  const sectionTitle = section === 'officers' ? 'Officers' : section === 'complaints' ? 'Complaints' : 'Admin dashboard';
 
   return (
     <DashboardLayout
       items={NAV_ITEMS}
-      title={`Welcome, ${user?.name?.split(' ')[0]}`}
-      subtitle="Manage department officers and monitor CivicPulse from one place."
+      title={sectionTitle}
+      subtitle={`Welcome back, ${user?.name?.split(' ')[0]}. ${
+        section === 'officers' ? 'Manage department officer accounts.' :
+        section === 'complaints' ? 'Review citizen complaints with suggested departments.' :
+        'Manage department officers below.'
+      }`}
+      section={section === 'overview' ? undefined : section}
+      actions={
+        section !== 'complaints' ? (
+          <button type="button" className="btn btn-primary" onClick={() => setCreateOpen(true)}>
+            <UserPlus size={16} /> Add Officer
+          </button>
+        ) : undefined
+      }
     >
-      <div className="stat-grid">
-        <StatCard icon={Users} label="Total officers" value={officers ? officers.length : '…'} />
-        <StatCard icon={UserCheck} label="Active officers" value={officers ? activeCount : '…'} />
-        {DEPARTMENTS.map((d) => (
-          <StatCard key={d} icon={Building2} label={`${d} officers`} value={officers ? deptCounts[d] : '…'} />
-        ))}
-      </div>
+      <>
+      {section !== 'complaints' && (
+        <div className="stat-grid">
+          <StatCard icon={Users} label="Total officers" value={officers ? total : '…'} />
+          <StatCard icon={UserCheck} label="Active" value={officers ? activeCount : '…'} tone="green" />
+          <StatCard icon={Ban} label="Inactive" value={officers ? inactiveCount : '…'} tone="red" />
+        </div>
+      )}
 
-      <OfficerForm onCreated={handleCreated} />
-
+      {section === 'overview' && (
       <section className="card panel">
         <div className="panel-head">
-          <h2><Users size={18} /> Department officers</h2>
-          <button type="button" className="btn btn-ghost btn-sm" onClick={loadOfficers}>
-            Refresh
+          <div>
+            <h2><Building2 size={18} /> Department overview</h2>
+            <p className="panel-sub">Officers per department, counted live from the API.</p>
+          </div>
+        </div>
+        <div className="dept-grid">
+          {DEPARTMENTS.map((d) => (
+            <button
+              key={d}
+              type="button"
+              className="card dept-card"
+              style={{ textAlign: 'left', cursor: 'pointer', font: 'inherit' }}
+              onClick={() => setDeptFilter(d)}
+              aria-label={`Filter officers by ${capitalize(d)} department`}
+            >
+              <div className="dept-card-top">
+                <span className="dept-card-name"><Building2 size={16} /> {capitalize(d)}</span>
+              </div>
+              <div className="dept-count">{officers ? deptCounts[d] : '…'}</div>
+              <div className="dept-card-foot">officer{deptCounts[d] === 1 ? '' : 's'} assigned</div>
+            </button>
+          ))}
+        </div>
+      </section>
+      )}
+
+      {section !== 'complaints' && (
+      <section className="card panel">
+        <div className="panel-head">
+          <div>
+            <h2><Users size={18} /> Department officers</h2>
+            <p className="panel-sub">Search, filter, activate or deactivate officer accounts.</p>
+          </div>
+          <button type="button" className="btn btn-outline btn-sm" onClick={loadOfficers}>
+            <RefreshCw size={14} /> Refresh
           </button>
         </div>
 
         {actionError && (
-          <div className="alert alert-error" role="alert">
+          <div className="alert alert-error" role="alert" style={{ marginTop: 0 }}>
             <AlertCircle size={16} /> <span>{actionError}</span>
           </div>
         )}
@@ -289,7 +359,7 @@ export default function AdminDashboard() {
           <select value={deptFilter} onChange={(e) => setDeptFilter(e.target.value)} aria-label="Filter by department">
             <option value="all">All departments</option>
             {DEPARTMENTS.map((d) => (
-              <option key={d} value={d}>{d}</option>
+              <option key={d} value={d}>{capitalize(d)}</option>
             ))}
           </select>
           <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} aria-label="Filter by status">
@@ -297,6 +367,12 @@ export default function AdminDashboard() {
             <option value="active">Active</option>
             <option value="inactive">Inactive</option>
           </select>
+          {(deptFilter !== 'all' || statusFilter !== 'all' || search) && (
+            <button type="button" className="btn btn-ghost btn-sm"
+              onClick={() => { setDeptFilter('all'); setStatusFilter('all'); setSearch(''); }}>
+              <X size={14} /> Clear filters
+            </button>
+          )}
         </div>
 
         {officers === null ? (
@@ -306,14 +382,14 @@ export default function AdminDashboard() {
             icon={Users}
             title={officers.length === 0 ? 'No officers yet' : 'No officers match your filters'}
             message={officers.length === 0
-              ? 'Create the first department officer with the form above.'
+              ? 'Use “Add Officer” to create the first department officer account.'
               : 'Try a different search term or clear the filters.'}
           />
         ) : (
           <div className="table-wrap">
             <table className="data-table">
               <thead>
-                <tr><th>Officer</th><th>Department</th><th>Status</th><th>Actions</th></tr>
+                <tr><th>Officer</th><th>Department</th><th>Status</th><th style={{ textAlign: 'right' }}>Actions</th></tr>
               </thead>
               <tbody>
                 {filtered.map((officer) => (
@@ -324,11 +400,55 @@ export default function AdminDashboard() {
           </div>
         )}
       </section>
+      )}
+
+      {section === 'complaints' && (
+      <section className="card panel" id="admin-complaints">
+        <div className="panel-head">
+          <div>
+            <h2><ClipboardList size={18} /> Complaints</h2>
+            <p className="panel-sub">
+              Submitted complaints with suggested departments. Actual assignment stays under
+              admin control and arrives in Phase D.
+            </p>
+          </div>
+        </div>
+        <ComplaintList
+          fetchPage={async (params) => (await api.get('/admin/complaints', { params })).data}
+          onSelect={(c) => setSelectedComplaint({
+            ...c,
+            suggestedDepartment: CATEGORY_DEPARTMENTS[c.category] || null,
+          })}
+          emptyTitle="No complaints submitted yet"
+          emptyMessage="Citizen reports will appear here with search, filters, photos and suggested departments."
+        />
+      </section>
+      )}
 
       <PendingNotice>
         Complaint analytics (volume by status, priority distribution, resolution times) arrive
-        with the complaint APIs in Phase C/E. Officer counts above are live from the API.
+        in Phase E. Officer and complaint counts above are live from the API. Department
+        assignment is admin-controlled in Phase D — suggestions are shown, not auto-applied.
       </PendingNotice>
+
+      <Modal
+        open={createOpen}
+        onClose={() => setCreateOpen(false)}
+        title="Add department officer"
+        icon={UserPlus}
+        subtitle="The officer signs in with the email and password you set here."
+      >
+        <OfficerForm onCreated={handleCreated} onClose={() => setCreateOpen(false)} />
+      </Modal>
+
+      {selectedComplaint && (
+        <ComplaintDetail
+          complaint={selectedComplaint}
+          onClose={() => setSelectedComplaint(null)}
+          showReporter
+        />
+      )}
+      </>
     </DashboardLayout>
   );
 }

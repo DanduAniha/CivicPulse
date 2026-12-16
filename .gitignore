@@ -3,6 +3,9 @@ node_modules/
 .env.*
 !.env.example
 dist/
-uploads/mongodb-binaries/
+uploads/
+!uploads/.gitkeep
+
+/mongodb-binaries/
 
 /mongodb-binaries/

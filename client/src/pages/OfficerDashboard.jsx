@@ -7,13 +7,13 @@ import EmptyState from '../components/dashboard/EmptyState';
 import PendingNotice from '../components/dashboard/PendingNotice';
 import { useAuth } from '../context/AuthContext';
 
-// Queue sections scaffolded for Phase C/D. Counts stay pending (—) until the
-// department-scoped complaint API exists; no fabricated numbers.
+// Unique sidebar destinations. Phase C/D mounts the real queue screens at
+// these routes; until then :section renders this overview.
 const NAV_ITEMS = [
-  { to: '/officer', label: 'Overview', icon: LayoutDashboard, end: true },
-  { to: '/officer', label: 'Assigned Complaints', icon: ClipboardList, end: true },
-  { to: '/officer', label: 'Pending Issues', icon: Loader2, end: true },
-  { to: '/officer', label: 'Resolved Issues', icon: CheckCircle2, end: true },
+  { key: 'officer-overview', to: '/officer', label: 'Overview', icon: LayoutDashboard },
+  { key: 'officer-assigned', to: '/officer/assigned', label: 'Assigned Complaints', icon: ClipboardList, badge: 'Phase C' },
+  { key: 'officer-pending', to: '/officer/pending', label: 'Pending Issues', icon: Loader2, badge: 'Phase C' },
+  { key: 'officer-resolved', to: '/officer/resolved', label: 'Resolved Issues', icon: CheckCircle2, badge: 'Phase D' },
 ];
 
 const QUEUES = [
@@ -34,21 +34,36 @@ const QUEUES = [
   },
 ];
 
+function capitalize(value = '') {
+  return value.charAt(0).toUpperCase() + value.slice(1);
+}
+
 export default function OfficerDashboard() {
   const { user } = useAuth();
-  const department = user?.department || 'your department';
+  const department = user?.department || '';
+  const departmentLabel = department ? `${capitalize(department)} department` : 'Your department';
 
   return (
     <DashboardLayout
       items={NAV_ITEMS}
-      title={`${department.charAt(0).toUpperCase()}${department.slice(1)} department`}
-      subtitle={`Welcome, ${user?.name}. You only access and update complaints assigned to ${department}.`}
+      title="Department dashboard"
+      subtitle={`Welcome, ${user?.name}. Your queue is scoped to ${departmentLabel.toLowerCase()}.`}
     >
+      <section className="card dept-banner">
+        <div className="dept-banner-icon"><Building2 size={26} /></div>
+        <div>
+          <h2>{departmentLabel}</h2>
+          <p className="muted">
+            You only access and update complaints assigned to this department.
+            {department ? '' : ' No department is assigned to your account yet — ask an administrator.'}
+          </p>
+        </div>
+      </section>
+
       <div className="stat-grid">
-        <StatCard icon={Building2} label="Department" value={department} hint="From your officer account" />
         <StatCard icon={ClipboardList} label="Assigned complaints" pending hint="Complaint API — Phase C" />
-        <StatCard icon={Loader2} label="Pending issues" pending hint="Complaint API — Phase C" />
-        <StatCard icon={CheckCircle2} label="Resolved issues" pending hint="Complaint API — Phase C" />
+        <StatCard icon={Loader2} label="Pending issues" pending hint="Complaint API — Phase C" tone="amber" />
+        <StatCard icon={CheckCircle2} label="Resolved issues" pending hint="Complaint API — Phase C" tone="green" />
       </div>
 
       <PendingNotice>
@@ -60,7 +75,7 @@ export default function OfficerDashboard() {
       <div className="grid-cards">
         {QUEUES.map(({ icon: Icon, title, text }) => (
           <article className="card feature-card" key={title}>
-            <div className="feature-icon"><Icon size={22} /></div>
+            <div className="feature-icon"><Icon size={21} /></div>
             <h3>{title}</h3>
             <p className="muted">{text}</p>
             <span className="badge badge-pending">Pending Phase C/D integration</span>
@@ -71,7 +86,7 @@ export default function OfficerDashboard() {
       <EmptyState
         icon={Inbox}
         title="Queue is empty — for now"
-        message={`No complaints are assigned to ${department} yet. Once citizens can report issues (Phase C), assigned complaints will appear here, scoped to your department only.`}
+        message={`No complaints are assigned to ${departmentLabel.toLowerCase()} yet. Once citizens can report issues (Phase C), assigned complaints will appear here, scoped to your department only.`}
         pending
       />
     </DashboardLayout>

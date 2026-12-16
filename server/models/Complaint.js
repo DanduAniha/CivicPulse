@@ -62,18 +62,21 @@ const complaintSchema = new mongoose.Schema({
     required: [true, 'Category is required'],
     default: 'other',
   },
-  // Embedded GeoJSON Point directly in Complaint
+  // Embedded GeoJSON Point directly in Complaint.
+  // Coordinates are OPTIONAL when a human-readable address is supplied
+  // (address-only complaints are supported in Phase C); when present they
+  // must be a valid [longitude, latitude] pair.
   location: {
     type: {
       type: String,
       enum: ['Point'],
-      default: 'Point',
     },
     coordinates: {
       type: [Number], // [longitude, latitude]
-      required: [true, 'Location coordinates are required'],
+      default: undefined,
       validate: {
         validator: function (v) {
+          if (v === undefined || v === null || v.length === 0) return true;
           return v.length === 2 &&
             v[0] >= -180 && v[0] <= 180 &&
             v[1] >= -90 && v[1] <= 90;
@@ -81,6 +84,15 @@ const complaintSchema = new mongoose.Schema({
         message: 'Coordinates must be [longitude, latitude] within valid ranges',
       },
     },
+  },
+  // Human-readable location. Entered by the citizen manually, or populated
+  // from reverse geocoding of their GPS fix (always editable before submit).
+  address: {
+    line: { type: String, trim: true, maxlength: [200, 'Address line must be at most 200 characters'], default: '' },
+    locality: { type: String, trim: true, maxlength: [100, 'Locality must be at most 100 characters'], default: '' },
+    city: { type: String, trim: true, maxlength: [100, 'City must be at most 100 characters'], default: '' },
+    state: { type: String, trim: true, maxlength: [100, 'State must be at most 100 characters'], default: '' },
+    landmark: { type: String, trim: true, maxlength: [200, 'Landmark must be at most 200 characters'], default: '' },
   },
   photos: [{
     type: String,
@@ -127,8 +139,10 @@ const complaintSchema = new mongoose.Schema({
   toObject: { virtuals: true },
 });
 
-// 2dsphere index on location for geospatial queries
-complaintSchema.index({ location: '2dsphere' });
+// 2dsphere index on location for geospatial queries.
+// Sparse so address-only complaints (no location field) are skipped by the
+// index instead of failing MongoDB's GeoJSON extraction (code 16755).
+complaintSchema.index({ location: '2dsphere' }, { sparse: true });
 
 // Other useful indexes
 complaintSchema.index({ reporter: 1, status: 1, createdAt: -1 });

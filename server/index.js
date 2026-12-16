@@ -11,6 +11,11 @@ const Complaint = require('./models/Complaint');
 const Vote = require('./models/Vote');
 
 const adminRoutes = require('./routes/adminRoutes');
+const complaintRoutes = require('./routes/complaintRoutes');
+const adminComplaintRoutes = require('./routes/adminComplaintRoutes');
+const geocodeRoutes = require('./routes/geocodeRoutes');
+const path = require('path');
+const fs = require('fs');
 
 const {
     notFound,
@@ -41,8 +46,23 @@ app.get('/api/health', (req, res) => {
     });
 });
 
+// Uploaded complaint photos (gitignored). Helmet CSP is relaxed only for
+// these images; CORP is relaxed so the Vite dev origin (5173) and the API
+// origin (3000) can both display them, while scripts/styles stay blocked.
+const uploadsDir = path.join(__dirname, 'uploads', 'complaints');
+fs.mkdirSync(uploadsDir, { recursive: true });
+app.use('/uploads', express.static(path.join(__dirname, 'uploads'), {
+    setHeaders(res) {
+        res.setHeader('Content-Security-Policy', "default-src 'none'; img-src 'self'");
+        res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
+    },
+}));
+
 app.use('/api/auth', authRoutes);
 app.use('/api/admin', adminRoutes);
+app.use('/api/admin', adminComplaintRoutes);
+app.use('/api/complaints', complaintRoutes);
+app.use('/api/geocode', geocodeRoutes);
 
 app.use(notFound);
 app.use(errorHandler);

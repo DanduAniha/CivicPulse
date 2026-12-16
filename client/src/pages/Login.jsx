@@ -41,9 +41,10 @@ export default function Login() {
   return (
     <div className="auth-shell">
       <form className="card auth-card" onSubmit={onSubmit} noValidate>
-        <div className="auth-icon"><LogIn size={22} /></div>
+        <div className="auth-icon"><LogIn size={21} /></div>
         <h1>Welcome back</h1>
         <p className="muted">Sign in to CivicPulse with your account.</p>
+
 
         {serverError && (
           <div className="alert alert-error" role="alert">
