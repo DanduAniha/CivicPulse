@@ -2,340 +2,414 @@
 
 **A community-driven civic issue reporting, prioritization, and resolution platform.**
 
-**MERN Stack · Code0 AI-assisted development · Community-driven civic technology**
+![MERN Stack](https://img.shields.io/badge/Stack-MERN-0f766e)
+![React](https://img.shields.io/badge/Frontend-React-61DAFB?logo=react)
+![Node.js](https://img.shields.io/badge/Backend-Node.js-339933?logo=nodedotjs)
+![MongoDB](https://img.shields.io/badge/Database-MongoDB-47A248?logo=mongodb)
+![Tests](https://img.shields.io/badge/Tests-45%2F45_Passed-success)
+![Deployment](https://img.shields.io/badge/Deployment-Live-success)
+![Code0](https://img.shields.io/badge/AI_Development-Code0-blue)
+
+> Developed for the Frigga Cloud Software Developer Intern technical assessment using the Code0 VS Code extension.
+
+## Live Deployment
+
+| Resource | Link |
+| --- | --- |
+| Live Application | [Open CivicPulse](https://civic-pulse-kohl.vercel.app/) |
+| Backend API | [Render API](https://civicpulse-backend-t6yy.onrender.com) |
+| API Health Check | [Check Server Health](https://civicpulse-backend-t6yy.onrender.com/api/health) |
+| GitHub Repository | [Source Code](https://github.com/DanduAniha/CivicPulse) |
+
+> The backend uses Render's free tier. The first request after a period of inactivity may take longer than usual.
 
 ![CivicPulse home page](docs/screenshots/01-home.webp)
 
-*Actual application screenshot from the local development environment.*
+CivicPulse connects citizens, department officers, and administrators in a single web application. Citizens can report infrastructure and public-service issues, support existing complaints instead of creating duplicates, and track their progress until resolution.
 
-CivicPulse connects citizens, department officers, and administrators in a single web application. Citizens report local infrastructure and public-service issues, support existing complaints instead of creating duplicates, and track their progress until resolution. Departments manage their assigned queues, while administrators coordinate complaint routing and monitor civic-service performance.
+Department officers manage their assigned complaint queues, while administrators coordinate complaint routing and monitor civic-service performance.
 
-## AI development experience — Code0
+---
 
-CivicPulse was built for the Frigga Cloud Software Developer Intern assessment using the required [Code0 VS Code extension](https://marketplace.visualstudio.com/items?itemName=frigga.code0) to support repository understanding, planning, implementation, and testing.
+## AI Development Experience — Code0
 
-Code0 was used as a development assistant, not as a substitute for understanding the code. I reviewed the generated files, executed terminal commands, tested application workflows, and made manual corrections before committing changes. The following five activities describe the actual development process.
+CivicPulse was developed for the Frigga Cloud Software Developer Intern assessment using the required [Code0 VS Code extension](https://marketplace.visualstudio.com/items?itemName=frigga.code0).
 
-### Activity 1 — Repository understanding and architecture planning
+Code0 was used as a development assistant, not as a substitute for understanding the implementation.
 
-| | |
+I reviewed generated files, executed terminal commands, tested application workflows, investigated errors, made corrections, and verified results before committing changes.
+
+The following five activities describe Code0's contribution during development.
+
+### Activity 1 — Repository Understanding and Architecture Planning
+
+| Aspect | Description |
 | --- | --- |
-| **Problem** | Start from a minimal Git repository and organize a two-day MERN implementation into manageable tasks. |
-| **Code0 assistance** | Inspected the repository and prepared a feature plan covering the monorepo, database models, authentication, complaint reporting, duplicate detection, voting, routing, analytics, testing, and security. |
-| **Independent verification** | Checked the existing repository structure and Git status, reviewed the suggested design, and approved the plan before running implementation tasks. |
-| **Outcome** | A phased architecture plan and ordered task tree on the `code0/civicpulse-architecture-plan` branch, with clear deliverables and verification commands. |
+| Problem | Organize a MERN application into manageable development tasks. |
+| Code0 Assistance | Inspected the initial repository and prepared a phased plan covering authentication, database models, complaint reporting, duplicate detection, voting, routing, analytics, testing, and security. |
+| Independent Verification | Reviewed the repository structure, Git status, proposed architecture, and task dependencies before approving implementation. |
+| Outcome | A structured development plan with clear deliverables on the `code0/civicpulse-architecture-plan` branch. |
 
-### Activity 2 — React/Vite application scaffold
+### Activity 2 — React/Vite Application Scaffold
 
-| | |
+| Aspect | Description |
 | --- | --- |
-| **Problem** | Establish a functional frontend alongside the Express server without mixing frontend and backend responsibilities. |
-| **Code0 assistance** | Generated the React/Vite client scaffold, package scripts, entry files, initial application component, styles, and development API proxy. |
-| **Independent verification** | Inspected the created files and checked the frontend build output. Noticed that the overall plan verification initially failed because the existing server still had a placeholder test script. I explicitly reviewed the task outcome rather than treating the successful frontend build as a successful full-project check. |
-| **Outcome** | A working `client/` and `server/` structure. The initial server test-script gap was addressed during the subsequent model/testing activity. |
+| Problem | Establish a functional frontend alongside the Express backend. |
+| Code0 Assistance | Generated the React/Vite scaffold, package scripts, entry files, initial components, styles, and development API proxy. |
+| Independent Verification | Inspected the generated files and checked the frontend build. Identified that the server still contained a placeholder test script despite the successful frontend build. |
+| Outcome | A working `client/` and `server/` structure. The backend test-script issue was addressed during the subsequent model-testing activity. |
 
-### Activity 3 — MongoDB schemas and model testing
+### Activity 3 — MongoDB Schemas and Model Testing
 
-| | |
+| Aspect | Description |
 | --- | --- |
-| **Problem** | Define a reliable data model for citizens, department officers, complaints, geospatial locations, status history, and support votes. |
-| **Code0 assistance** | Generated the Mongoose User, Complaint, and Vote models, including role and category validation, a geospatial index, a compound unique vote index, and initial validation tests. |
-| **Independent verification** | Reviewed all three models, checked the validation rules and index definitions, switched the test setup to the Node.js built-in runner, executed the model tests, and ensured generated MongoDB binaries were ignored by Git. |
-| **Outcome** | 19 of 19 model tests passed at this milestone. The models and tests were committed in `461b4d6`. |
+| Problem | Design reliable models for users, complaints, geographic locations, status history, and community votes. |
+| Code0 Assistance | Assisted with Mongoose schemas, validation rules, geospatial indexing, compound unique vote indexing, and initial automated tests. |
+| Independent Verification | Reviewed the models, checked schema constraints and index definitions, configured the Node.js test runner, and executed the tests. |
+| Outcome | 19 of 19 model tests passed at this milestone. The implementation was committed in `461b4d6`. |
 
-### Activity 4 — Authentication and role-specific frontend integration
+### Activity 4 — Authentication and Role-Based Frontend Integration
 
-| | |
+| Aspect | Description |
 | --- | --- |
-| **Problem** | Connect React to authenticated Express APIs and present the correct interface for citizens, officers, and administrators. |
-| **Code0 assistance** | Assisted in building the Axios JWT API service, authentication context, login/register pages, protected routes, navigation, and role-specific dashboard components. |
-| **Independent verification** | Tested citizen registration and login, seeded and signed in as an administrator, created an officer and verified officer login, and checked protected page navigation. Executed the backend tests and frontend build during the Phase A verification milestone. |
-| **Outcome** | Functional role-based application access and dashboard foundations, with relevant commits including `c767489`, `2549f01`, `16bf059`, and `4071b2a`. |
+| Problem | Connect React to authenticated Express APIs and provide appropriate access for citizens, officers, and administrators. |
+| Code0 Assistance | Assisted in developing the Axios API service, JWT handling, authentication context, protected routes, login/register pages, navigation, and dashboard foundations. |
+| Independent Verification | Tested citizen registration, administrator login, officer creation, officer login, protected navigation, backend tests, and frontend builds. |
+| Outcome | Functional role-based application access with relevant commits including `c767489`, `2549f01`, `16bf059`, and `4071b2a`. |
 
-### Activity 5 — Complaint workflow, duplicate detection, and debugging
+### Activity 5 — Complaint Workflow, Duplicate Detection, and Debugging
 
-| | |
+| Aspect | Description |
 | --- | --- |
-| **Problem** | Allow citizens to submit and find civic complaints while reducing repeated reports and handling address-only submissions. |
-| **Code0 assistance** | Assisted with the complaint workflow implementation, reporting and tracking interfaces, upload handling, duplicate-matching utilities, and test development. Used the extension during investigation of complaint and dashboard issues. |
-| **Independent verification** | Ran the regression tests, inspected API behavior, tested complaint creation with photos and addresses, and checked duplicate suggestions and reference-based tracking in the browser. Reviewed and corrected issues after testing, including malformed GeoJSON handling and route/navigation behavior. |
-| **Outcome** | A working complaint-reporting and duplicate-suggestion workflow, with 39 passing automated tests at an intermediate milestone and 45 passing tests after subsequent refinements. Additional features were integrated manually and require a fresh final test run. |
+| Problem | Enable complaint reporting while reducing repeated submissions and supporting address-only reports. |
+| Code0 Assistance | Assisted with complaint-reporting interfaces, tracking, upload handling, duplicate-matching utilities, automated tests, and investigation of application issues. |
+| Independent Verification | Tested photo uploads, address-based reporting, duplicate suggestions, API behavior, and complaint tracking. Reviewed and corrected issues involving GeoJSON handling and route/navigation behavior. |
+| Outcome | A working complaint-reporting and duplicate-suggestion workflow. Automated tests increased from 39 at an intermediate milestone to 45 passing tests after subsequent refinements. |
 
-### Code0-assisted development workflow
+### Code0-Assisted Development Workflow
 
 ```mermaid
 flowchart LR
-    A[Code0 repository analysis] --> B[Architecture plan]
-    B --> C[Human approval]
-    C --> D[Task implementation]
-    D --> E[Review changes and test]
-    E --> F{Checks passed?}
-    F -->|No| G[Debug and refine]
+    A[Code0 Repository Analysis] --> B[Architecture Planning]
+    B --> C[Human Review and Approval]
+    C --> D[Implementation]
+    D --> E[Testing and Verification]
+    E --> F{Checks Passed?}
+    F -->|No| G[Debug and Refine]
     G --> E
-    F -->|Yes| H[Commit and push]
+    F -->|Yes| H[Commit and Push]
 ```
 
-The initial architecture plan and early implementation tasks were completed with Code0 assistance. When its daily API limit was reached, later enhancements and UI refinements were completed manually with additional AI-assisted guidance, reviewed, and integrated into the same project. The activities above distinguish Code0's contribution from the independent verification and follow-up implementation.
+The initial architecture plan and early implementation tasks were completed with Code0 assistance.
 
-### Development evidence
+When its daily API limit was reached, later features and UI refinements were completed manually with additional AI-assisted guidance. These changes were reviewed, tested, and integrated into the project.
 
-| Git commit | Verified development milestone |
+This process distinguished AI-assisted development from independent verification and implementation understanding.
+
+### Development Evidence
+
+| Git Commit | Development Milestone |
 | --- | --- |
 | `461b4d6` | Mongoose models and 19 passing unit tests |
 | `c767489` | Axios API service with JWT handling |
-| `2549f01` | Protected routes, navigation, landing page, and router wiring |
+| `2549f01` | Protected routes, navigation, landing page, and routing |
 | `16bf059` | Phase A test and build verification |
 | `4071b2a` | Role-specific dashboard pages |
+| `2f29086` | Production deployment configuration and Cloudinary storage |
 
-The complete implementation sequence is available in the Git history. The counts above describe historical test milestones, not a guarantee about the final revision.
+The complete implementation history is available in the Git repository.
 
-<!-- Optional: uncomment after adding actual, sanitized Code0 screenshots to docs/screenshots/.
-![Code0 architecture plan](docs/screenshots/codezero-plan.png)
-![Code0 task execution](docs/screenshots/codezero-tasks.png)
--->
+---
 
-## Application preview
+## Problem Statement
 
-The following screenshots show the running CivicPulse application, using local development and demonstration complaint data.
+Civic complaints are frequently reported through disconnected channels, making it difficult to:
 
-### Public experience
+- Identify duplicate reports.
+- Prioritize important infrastructure issues.
+- Assign complaints to appropriate departments.
+- Monitor complaint progress.
+- Verify completed resolutions.
+- Collect meaningful citizen feedback.
 
-| Sign-in page | Citizen registration |
+CivicPulse addresses these challenges through structured reporting, location-aware duplicate detection, community support, transparent prioritization, department-based workflows, and resolution evidence.
+
+---
+
+## Application Preview
+
+The following screenshots show the application using local development and demonstration data.
+
+### Public Authentication
+
+| Sign In | Citizen Registration |
 | --- | --- |
-| ![Sign-in page](docs/screenshots/02-login.webp) | ![Citizen registration page](docs/screenshots/03-register.webp) |
+| ![Sign In](docs/screenshots/02-login.webp) | ![Registration](docs/screenshots/03-register.webp) |
 
-*The public authentication pages use a shared split-screen design.*
+### Citizen Dashboard and Reporting
 
-### Citizen experience
-
-| Citizen dashboard | Report an issue |
+| Citizen Dashboard | Report an Issue |
 | --- | --- |
-| ![Citizen dashboard](docs/screenshots/04-citizen-dashboard.webp) | ![Complaint reporting form](docs/screenshots/05-report-issue.webp) |
+| ![Citizen Dashboard](docs/screenshots/04-citizen-dashboard.webp) | ![Report Issue](docs/screenshots/05-report-issue.webp) |
 
-| Duplicate detection | Community support |
+### Duplicate Detection and Community Support
+
+| Duplicate Suggestions | Community Support |
 | --- | --- |
-| ![Location and text-based duplicate suggestions](docs/screenshots/06-duplicate-detection.webp) | ![Community complaint details, priority and support](docs/screenshots/07-community-support.webp) |
+| ![Duplicate Detection](docs/screenshots/06-duplicate-detection.webp) | ![Community Support](docs/screenshots/07-community-support.webp) |
 
-### Complaint tracking
+### Complaint Tracking
 
-![Complaint reference search and status timeline](docs/screenshots/08-track-status.webp)
+![Complaint Tracking](docs/screenshots/08-track-status.webp)
 
-*Residents can search by complaint reference and follow progress through the status timeline.*
+Citizens can search complaints by reference ID and follow their progress through the status timeline.
 
-### Administrator analytics
+### Administrator Analytics
 
-![Admin analytics with complaint status, department distribution and satisfaction](docs/screenshots/09-admin-analytics.webp)
+![Admin Analytics](docs/screenshots/09-admin-analytics.webp)
 
-*The dashboard displays live counts and satisfaction metrics for the demonstration dataset.*
+Administrators can monitor complaint distribution, department performance, resolution rates, priority, and citizen satisfaction.
 
-## Problem statement
+---
 
-Civic complaints are often reported through disconnected channels, making it difficult to identify repeated reports, prioritize urgent issues, assign responsibility, and communicate progress to residents.
-
-CivicPulse addresses these challenges through:
-
-- Structured complaint reporting with photos and location information.
-- Location-aware duplicate detection to reduce repeated complaints.
-- Community support and transparent, rule-based prioritization.
-- Department-scoped complaint queues and accountable status updates.
-- Before-and-after resolution evidence and citizen satisfaction feedback.
-
-## Technology stack
-
-| Layer | Technologies |
-| --- | --- |
-| Frontend | React, Vite, React Router, Axios, Lucide React, CSS |
-| Backend | Node.js, Express.js |
-| Database | MongoDB Atlas, Mongoose |
-| Authentication | JSON Web Tokens (JWT), bcrypt.js |
-| Validation and security | express-validator, Helmet, CORS, express-rate-limit |
-| File uploads | Multer, local file storage, image signature validation |
-| Testing | Node.js built-in test runner |
-| Version control and development assistance | Git, GitHub, Code0 |
-
-## Core features
+## Core Features
 
 ### Citizen
 
-- Register and sign in with password validation and protected account access.
-- Report civic issues with a title, description, category, photos, and GPS or a manually entered address.
-- Review potential duplicate complaints before submitting a new report.
-- Browse community complaints and support or withdraw support for an existing issue.
-- Track personal complaints using a reference ID and status history.
-- View before-and-after resolution photos.
-- Confirm a resolution or reopen an unresolved issue with a note.
-- Submit a one-time 1–5 star rating and optional feedback after closing a complaint.
-- View profile details and change passwords.
+- Account registration and secure login.
+- Password validation with confirmation and visibility controls.
+- Civic issue reporting with title, category, description, photos, and location.
+- GPS-based or manual address submission.
+- Location-aware duplicate complaint suggestions.
+- Community complaint browsing and support voting.
+- Complaint reference ID generation and tracking.
+- Complaint status history.
+- Before-and-after resolution evidence.
+- Resolution confirmation or reopening.
+- One-time star rating and optional feedback after closure.
+- Profile management and password change.
 
-### Department officer
+### Department Officer
 
-- Sign in using an account created by an administrator.
-- View complaints assigned to the officer's department.
-- Review assigned, pending, and resolved complaint queues.
-- Update complaint status with action notes.
-- Upload resolution proof photos when marking an issue as resolved.
-- View read-only citizen ratings and feedback for the department's closed complaints.
+- Login using an administrator-created account.
+- Department-specific complaint dashboard.
+- Assigned complaint management.
+- Pending and resolved complaint views.
+- Complaint status updates with notes.
+- Resolution proof photo uploads.
+- Read-only access to citizen feedback for closed complaints within the assigned department.
 
 ### Administrator
 
-- Create department officer accounts and manage their active/inactive status.
-- Review reported complaints and assign them to relevant departments.
-- Use suggested department routing based on complaint category.
-- Monitor complaint totals, status distribution, department-wise distribution, and resolution rate.
-- View high-priority pending complaints and aggregate citizen satisfaction scores.
+- Create and manage department officer accounts.
+- Activate or deactivate officer accounts.
+- Monitor reported complaints.
+- Assign complaints to relevant departments.
+- Review suggested department routing.
+- Monitor high-priority pending complaints.
+- View complaint status and department distribution.
+- Monitor resolution rates and citizen satisfaction.
 
-## Complaint lifecycle
+---
 
-```mermaid
-flowchart TD
-    A[Citizen reports an issue] --> B{Potential duplicate?}
-    B -->|Support existing issue| C[Existing complaint receives support]
-    B -->|New or separate issue| D[Complaint opened]
-    C --> E[Priority score updated]
-    D --> F[Admin assigns department]
-    F --> G[Officer starts review]
-    G --> H[Officer marks resolved with proof photos]
-    H --> I{Citizen confirms resolution?}
-    I -->|Yes| J[Complaint closed]
-    I -->|No, reopen with reason| G
-    J --> K[Optional rating and feedback]
-```
+## Technology Stack
 
-| Status | Meaning |
+| Layer | Technologies |
 | --- | --- |
-| `open` | Complaint has been submitted and awaits action. |
-| `in_review` | The assigned department is reviewing or addressing the issue. |
-| `resolved` | The department has marked the issue as fixed; citizen confirmation is pending. |
-| `closed` | The citizen has confirmed the resolution. |
+| Frontend | React.js, Vite, React Router, Axios |
+| User Interface | CSS, Lucide React |
+| Backend | Node.js, Express.js |
+| Database | MongoDB Atlas, Mongoose |
+| Authentication | JWT, bcrypt.js |
+| Validation | express-validator |
+| Security Middleware | Helmet, CORS, express-rate-limit |
+| File Uploads | Multer, image signature validation |
+| Image Storage | Cloudinary in production, local storage in development |
+| Testing | Node.js built-in test runner |
+| Frontend Hosting | Vercel |
+| Backend Hosting | Render |
+| Development Tools | Git, GitHub, VS Code, Code0 |
 
-A reopened complaint returns to `in_review`, retaining its earlier status history and resolution evidence.
+---
 
-## System architecture
+## System Architecture
 
 ```mermaid
 flowchart LR
-    U[Citizen / Officer / Admin] --> R[React frontend]
-    R -->|HTTP REST API + JWT| E[Express backend]
-    E --> M[Authentication and role checks]
-    M --> S[Controllers and business logic]
+    U[Citizen / Officer / Admin] --> R[React Frontend - Vercel]
+    R -->|REST API + JWT| E[Express Backend - Render]
+    E --> M[Authentication and Validation]
+    M --> S[Business Logic and Controllers]
     S --> D[(MongoDB Atlas)]
-    S --> F[Local complaint and resolution images]
+    S --> F[Cloudinary Image Storage]
 ```
 
-- The React client provides role-specific pages and reusable complaint components.
-- Axios communicates with the backend REST API.
-- Express middleware authenticates requests, validates inputs, and checks permissions.
-- Mongoose models store users, complaints, support votes, status history, and feedback.
-- Uploaded images are stored locally and associated with complaint records.
+### Architectural Responsibilities
 
-## Key algorithms and engineering decisions
+- React provides role-specific dashboards and reusable UI components.
+- Axios communicates with the Express REST API.
+- Express middleware handles authentication, authorization, validation, and errors.
+- Controllers implement complaint management, duplicate detection, assignment, and resolution workflows.
+- MongoDB stores users, complaints, votes, feedback, and status history.
+- Cloudinary stores newly uploaded complaint and resolution photos in production.
+- Local file storage remains available for development.
 
-### 1. Location-aware duplicate detection
+---
 
-Rather than relying on paid AI services, CivicPulse uses an interpretable matching approach:
+## Complaint Lifecycle
 
-1. **Category filtering:** Compare complaints of the same category.
-2. **Location proximity:** When both complaints contain GPS coordinates, calculate their geographic distance using the Haversine formula.
-3. **Text similarity:** Normalize and tokenize complaint text, then calculate Jaccard similarity between token sets.
-4. **Address fallback:** When GPS coordinates are unavailable, compare locality and text similarity.
-5. **Candidate ranking:** Present the most relevant active matches so the citizen can support an existing complaint or submit separately.
+```mermaid
+flowchart TD
+    A[Citizen Reports an Issue] --> B{Potential Duplicate?}
+    B -->|Support Existing Issue| C[Community Support Updated]
+    B -->|Submit Separate Issue| D[Complaint Opened]
+    C --> E[Priority Score Updated]
+    D --> F[Admin Assigns Department]
+    F --> G[Officer Starts Review]
+    G --> H[Officer Resolves with Proof Photo]
+    H --> I{Citizen Confirms?}
+    I -->|Yes| J[Complaint Closed]
+    I -->|No| G
+    J --> K[Rating and Feedback]
+```
 
-The default proximity threshold is 200 metres, and the default text similarity threshold is 0.5. These are configurable through the server environment.
+| Status | Description |
+| --- | --- |
+| `open` | Complaint submitted and awaiting action. |
+| `in_review` | Assigned department is reviewing or addressing the issue. |
+| `resolved` | Officer has marked the issue as resolved with proof. |
+| `closed` | Citizen has confirmed the resolution. |
 
-Duplicate detection provides suggestions rather than automatically merging complaints. This helps avoid incorrectly combining distinct issues.
+A reopened complaint returns to `in_review`, retaining its earlier status history and resolution evidence.
 
-### 2. Priority scoring
+---
+
+## Key Algorithms and Engineering Decisions
+
+### 1. Location-Aware Duplicate Detection
+
+CivicPulse uses an interpretable matching approach instead of relying on paid AI services.
+
+The duplicate-detection workflow combines:
+
+1. Category filtering.
+2. Geographic proximity using the Haversine formula.
+3. Text normalization and tokenization.
+4. Jaccard similarity between complaint descriptions.
+5. Address and locality comparison when GPS coordinates are unavailable.
+6. Ranking of relevant active complaint matches.
+
+The default geographic proximity threshold is 200 metres, and the default text similarity threshold is 0.5.
+
+Duplicate detection provides suggestions rather than automatically merging complaints. Citizens can decide whether to support an existing issue or submit a separate complaint.
+
+### 2. Priority Scoring
 
 CivicPulse combines category severity, community support, and complaint age into a deterministic priority score.
 
 ```text
-Priority score = category severity + capped support contribution + capped age contribution
+Priority Score =
+    Category Severity
+    + Capped Support Contribution
+    + Capped Age Contribution
 ```
 
-The score is bounded between 0 and 100. Higher-priority issues appear earlier in the relevant complaint queues. The server calculates priority rather than trusting values supplied by the client.
+The score is bounded between 0 and 100.
 
-### 3. Department routing
+The server calculates priority scores rather than trusting values supplied by the frontend.
 
-| Complaint category | Suggested department |
+### 3. Department Routing
+
+| Complaint Category | Suggested Department |
 | --- | --- |
 | Roads / Potholes | Roads |
 | Garbage | Sanitation |
-| Water leakage | Water |
+| Water Leakage | Water |
 | Streetlights | Streetlights |
 | Drainage | Drainage |
-| Other | Administrator review |
+| Other | Administrator Review |
 
-The category suggests a department; the administrator controls the final assignment. Department officers are restricted to their assigned department's workflow.
+The administrator controls final assignment. Officers are restricted to their assigned department's complaint workflow.
 
-### 4. Data integrity and access control
+### 4. Data Integrity and Access Control
 
 - Public registration creates citizen accounts only.
-- Passwords are hashed with bcrypt before storage.
-- Protected endpoints verify JWTs and applicable role permissions.
-- A compound unique index on the user and complaint prevents duplicate support votes.
-- Officer status updates are department-scoped and checked against permitted transitions.
-- Only the reporting citizen can confirm or reopen their complaint.
+- Passwords are hashed using bcrypt.
+- Protected endpoints verify JWT authentication.
+- Role-based authorization is enforced by the backend.
+- Compound unique indexes prevent duplicate support votes.
+- Complaint status transitions are validated.
+- Officer access is restricted by department.
+- Only the reporting citizen can confirm or reopen a complaint.
 - Only the reporting citizen can submit feedback for their closed complaint, once.
-- Officers can read feedback for their own department without editing it.
-- Complaint image uploads enforce file count, size, and supported-format restrictions; file signatures are checked.
-- Sensitive environment variables and runtime uploads should not be committed to Git.
+- Uploads enforce supported image formats, file size, count, and signature validation.
+- Sensitive configuration values are excluded from Git.
 
-## Project structure
+---
+
+## Project Structure
 
 ```text
 CivicPulse/
 ├── client/
-│   ├── public/                 # Static assets
+│   ├── public/
 │   ├── src/
-│   │   ├── components/         # Reusable UI, complaint and layout components
-│   │   ├── context/            # Authentication state
-│   │   ├── pages/              # Public pages and role-specific dashboards
-│   │   ├── services/           # API client
-│   │   ├── App.jsx              # Application routes
-│   │   └── index.css           # Shared styles
+│   │   ├── components/
+│   │   │   ├── complaints/
+│   │   │   └── dashboard/
+│   │   ├── context/
+│   │   ├── pages/
+│   │   ├── services/
+│   │   ├── App.jsx
+│   │   └── index.css
 │   ├── .env.example
 │   ├── package.json
+│   ├── vercel.json
 │   └── vite.config.js
+│
 ├── server/
-│   ├── controllers/            # Request handling and workflow logic
-│   ├── middleware/             # Authentication, uploads, error handling
-│   ├── models/                 # User, Complaint and Vote schemas
-│   ├── routes/                 # REST API endpoints
-│   ├── seeds/                  # Initial administrator setup
-│   ├── tests/                  # Automated tests
-│   ├── utils/                  # Duplicate detection and shared utilities
+│   ├── config/
+│   ├── controllers/
+│   ├── middleware/
+│   ├── models/
+│   ├── routes/
+│   ├── seeds/
+│   ├── tests/
+│   ├── utils/
 │   ├── .env.example
-│   ├── index.js                # Server entry point
+│   ├── index.js
 │   └── package.json
+│
 ├── docs/
-│   └── screenshots/            # Application and development evidence
+│   └── screenshots/
+│
 ├── .gitignore
 └── README.md
 ```
 
-## Getting started
+---
+
+## Getting Started
 
 ### Prerequisites
 
-- Node.js 24 recommended (the development environment uses Node.js 24).
-- npm and Git.
-- A MongoDB Atlas cluster or accessible MongoDB deployment. Use a replica-set-capable deployment for functionality that requires transactions.
+- Node.js 24 recommended.
+- npm.
+- Git.
+- MongoDB Atlas or an accessible MongoDB deployment.
 - A modern web browser.
+- Cloudinary account, optional for local development.
 
-### 1. Clone the repository
+### 1. Clone the Repository
 
 ```bash
 git clone https://github.com/DanduAniha/CivicPulse.git
 cd CivicPulse
 ```
 
-If the latest implementation is still on the development branch rather than merged into the default branch, check it out:
+The completed implementation is available on the `main` branch.
 
-```bash
-git switch code0/civicpulse-architecture-plan
-```
-
-### 2. Configure the backend
+### 2. Install Backend Dependencies
 
 ```bash
 cd server
@@ -343,44 +417,81 @@ npm ci
 cp .env.example .env
 ```
 
-Update `server/.env` using the existing example file as the configuration reference.
+Configure the `server/.env` file using the following environment variables.
 
-| Configuration | Purpose |
-| --- | --- |
-| MongoDB connection URI | Connects the server to the database. |
-| `JWT_SECRET` | A strong, unique secret used to sign authentication tokens. |
-| `JWT_EXPIRES_IN` | Token lifetime. |
-| Server port | Backend development server port, normally 3000. |
-| Allowed frontend origin | Permitted frontend origin for CORS, normally http://localhost:5173. |
-| Administrator credentials | Initial admin email and password for the seed script. |
-| `DUPLICATE_DISTANCE_METERS` | Optional duplicate-matching distance threshold (default: 200). |
-| `DUPLICATE_SIMILARITY_THRESHOLD` | Optional text similarity threshold (default: 0.5). |
+```env
+PORT=3000
+MONGODB_URI=mongodb://localhost:27017/civicpulse
 
-Use the exact variable names in `server/.env.example` and the server configuration. Never commit real credentials or reuse a production secret.
+JWT_SECRET=replace-with-a-strong-random-secret
+JWT_EXPIRES_IN=1d
 
-For Atlas, configure a database user and allow your development machine's IP address in the cluster's network access settings.
+CLIENT_URL=http://localhost:5173
 
-### 3. Create the initial administrator
+ADMIN_EMAIL=admin@example.com
+ADMIN_PASSWORD=replace-with-a-strong-password
 
-From the server directory, after configuring the seed credentials:
+GEOCODE_USER_AGENT=CivicPulse/1.0
+
+UPLOAD_STORAGE=local
+
+CLOUDINARY_CLOUD_NAME=
+CLOUDINARY_API_KEY=
+CLOUDINARY_API_SECRET=
+```
+
+Replace the example MongoDB URI with your MongoDB Atlas connection string if you are using Atlas.
+
+Generate a JWT secret using:
+
+```bash
+openssl rand -hex 32
+```
+
+For local image storage, keep:
+
+```env
+UPLOAD_STORAGE=local
+```
+
+For Cloudinary image storage, configure:
+
+```env
+UPLOAD_STORAGE=cloudinary
+CLOUDINARY_CLOUD_NAME=your_cloud_name
+CLOUDINARY_API_KEY=your_api_key
+CLOUDINARY_API_SECRET=your_api_secret
+```
+
+Never commit actual environment files, passwords, API secrets, or JWT secrets.
+
+### 3. Create the Initial Administrator
+
+After configuring the database connection and administrator credentials:
 
 ```bash
 npm run seed
 ```
 
-The administrator can then sign in and create department officer accounts. Citizens register independently through the public registration page.
+The administrator can create department officer accounts using the admin dashboard.
 
-### 4. Start the backend
+Citizens can register independently using the application registration page.
+
+### 4. Start the Backend
 
 ```bash
 npm run dev
 ```
 
-Backend: http://localhost:3000
+Backend development URL:
 
-### 5. Start the frontend
+```text
+http://localhost:3000
+```
 
-Open a second terminal from the project root:
+### 5. Install and Start the Frontend
+
+Open a second terminal from the project root.
 
 ```bash
 cd client
@@ -388,86 +499,304 @@ npm ci
 npm run dev
 ```
 
-Frontend: http://localhost:5173
+Frontend development URL:
 
-The Vite development proxy forwards API requests to the local Express server. For a separately hosted frontend, configure `VITE_API_URL` to point to the backend API and configure the backend's allowed origin.
+```text
+http://localhost:5173
+```
 
-> The configuration-copy commands are intended for a fresh clone. Do not overwrite an already configured `.env` file.
+The Vite development proxy forwards API and local image requests to the backend.
 
-## Selected API endpoints
+For a separately hosted frontend, configure `client/.env`:
 
-All paths below are relative to the backend origin. Protected endpoints require an Authorization header containing a valid Bearer token.
+```env
+VITE_API_URL=https://your-backend-domain/api
+```
 
-| Method | Endpoint | Access / purpose |
+The API URL must include the `/api` path.
+
+> Environment file copy commands are intended for fresh installations. Do not overwrite an existing configured environment file.
+
+---
+
+## Selected REST API Endpoints
+
+Protected endpoints require a valid JWT in the Authorization header.
+
+```text
+Authorization: Bearer <token>
+```
+
+### Authentication
+
+| Method | Endpoint | Description |
 | --- | --- | --- |
-| POST | `/api/auth/register` | Create a citizen account |
-| POST | `/api/auth/login` | Sign in |
-| GET | `/api/auth/me` | Current authenticated user |
-| POST | `/api/admin/officers` | Admin: create officer |
-| GET | `/api/admin/officers` | Admin: list officers |
-| PATCH | `/api/admin/officers/:id/status` | Admin: update officer account status |
-| POST | `/api/complaints/duplicates/check` | Citizen: check for potential duplicates |
-| POST | `/api/complaints` | Citizen: create complaint |
-| GET | `/api/complaints` | Authenticated community feed |
-| GET | `/api/complaints/mine` | Citizen: own complaints |
-| GET | `/api/complaints/admin` | Admin: complaint review list |
-| GET | `/api/complaints/:id` | Authenticated complaint detail, subject to permissions |
-| PATCH | `/api/complaints/resolution/:id/status` | Assigned department officer: update complaint status |
-| PATCH | `/api/complaints/resolution/:id/confirm` | Reporting citizen: confirm or reopen resolution |
-| GET | `/api/complaints/resolution/:id/feedback` | Reporting citizen or assigned department officer: read feedback |
-| PATCH | `/api/complaints/resolution/:id/feedback` | Reporting citizen: submit one-time feedback |
-| GET | `/api/complaints/resolution/analytics` | Admin: analytics |
+| POST | `/api/auth/register` | Register citizen |
+| POST | `/api/auth/login` | User login |
+| GET | `/api/auth/me` | Current user |
+| PATCH | `/api/auth/change-password` | Change password |
 
-Additional support, department assignment, and account-management routes are defined in the corresponding route modules under `server/routes/`.
+### Complaints
 
-## Testing
+| Method | Endpoint | Description |
+| --- | --- | --- |
+| POST | `/api/complaints` | Create complaint |
+| GET | `/api/complaints` | Community complaints |
+| GET | `/api/complaints/mine` | Citizen's complaints |
+| GET | `/api/complaints/:id` | Complaint details |
+| POST | `/api/complaints/duplicates/check` | Detect potential duplicates |
+| GET | `/api/complaints/admin` | Administrator complaint review |
 
-Run the backend automated tests:
+### Administration
+
+| Method | Endpoint | Description |
+| --- | --- | --- |
+| POST | `/api/admin/officers` | Create officer |
+| GET | `/api/admin/officers` | List officers |
+| PATCH | `/api/admin/officers/:id/status` | Update officer status |
+
+### Resolution and Feedback
+
+| Method | Endpoint | Description |
+| --- | --- | --- |
+| PATCH | `/api/complaints/resolution/:id/status` | Officer status update |
+| PATCH | `/api/complaints/resolution/:id/confirm` | Citizen confirms or reopens complaint |
+| GET | `/api/complaints/resolution/:id/feedback` | Read feedback |
+| PATCH | `/api/complaints/resolution/:id/feedback` | Submit feedback |
+| GET | `/api/complaints/resolution/analytics` | Administrator analytics |
+
+### Health Check
+
+| Method | Endpoint | Description |
+| --- | --- | --- |
+| GET | `/api/health` | Server health status |
+
+Additional community support and department assignment endpoints are defined in the respective route modules.
+
+---
+
+## Testing and Debugging
+
+### Backend Automated Tests
 
 ```bash
 cd server
 npm test
 ```
 
-The model and utility tests cover schema validation, coordinate handling, reference normalization, geospatial calculations, duplicate matching, department suggestions, priority scoring, status history, and index definitions.
+Final recorded backend test results before deployment:
 
-Historical development checkpoints recorded 19, 39, and 45 passing tests. Run the suite again on the final submitted revision; the historical counts do not include all later enhancements. The earlier test runs reported a Mongoose `validateSync()` deprecation warning, which is a maintenance item rather than a test failure.
+| Metric | Result |
+| --- | --- |
+| Total Tests | 45 |
+| Passed | 45 |
+| Failed | 0 |
+| Cancelled | 0 |
+| Skipped | 0 |
 
-Verify the production frontend build:
+The automated tests cover:
+
+- User model validation.
+- Role and category validation.
+- Complaint schema validation.
+- Geographic coordinate validation.
+- Address-only complaint handling.
+- Haversine distance calculations.
+- Jaccard text similarity.
+- Duplicate matching and candidate ranking.
+- Reference normalization.
+- Department suggestions.
+- Priority scoring.
+- Status history.
+- Geospatial and compound unique index definitions.
+
+Historical development milestones recorded 19, 39, and 45 passing tests.
+
+The final automated suite passed before deployment. Subsequent production workflows were verified manually.
+
+A Mongoose `validateSync()` deprecation warning was observed during testing. It did not cause test failures and remains a maintenance improvement.
+
+### Frontend Production Build
 
 ```bash
 cd client
 npm run build
 ```
 
-Run these commands from the project root in separate shells, or return to the project root before switching directories.
+Result: **Production build successful.**
 
-### End-to-end demo checklist
+### Manual Application Testing
 
-- Register a citizen and create an officer using the admin account.
-- Submit a complaint with a photo and a manual address or GPS location.
-- Submit a similar report and review the duplicate suggestions.
-- Support an existing issue and confirm the count and priority update.
-- Assign a complaint to its appropriate department.
-- Sign in as an officer and move the complaint into review.
-- Resolve the complaint with a note and proof photo.
-- Confirm the resolution as the reporting citizen, or reopen with a reason.
-- Submit a rating and check that the relevant officer can read it.
-- Verify complaint analytics and citizen satisfaction on the admin dashboard.
-- Confirm unrelated accounts cannot perform department-scoped or owner-only actions.
+The following workflows were tested during development and production verification:
 
-## Current scope and future improvements
+- Citizen registration and login.
+- Administrator authentication.
+- Officer account creation and login.
+- Complaint reporting with photos.
+- Duplicate complaint suggestions.
+- Community support voting.
+- Department assignment.
+- Complaint status tracking.
+- Officer resolution proof uploads.
+- Citizen resolution confirmation.
+- Rating and feedback submission.
+- Administrator analytics.
+- Profile and password management.
+- Responsive layouts.
+- Cloudinary image uploads.
+- Production frontend-backend communication.
 
-CivicPulse is a working educational prototype, not an official municipal grievance service.
+### Production Verification
 
-- Password change is available for authenticated accounts. Email-based forgotten-password recovery is a possible future enhancement.
+| Component | Status |
+| --- | --- |
+| Backend Automated Tests | Passed — 45/45 |
+| Frontend Build | Successful |
+| MongoDB Atlas Connection | Successful |
+| Cloudinary Uploads | Verified |
+| Render Backend Deployment | Live |
+| Vercel Frontend Deployment | Live |
+| Manual End-to-End Testing | Completed |
 
-- Duplicate matching is heuristic, not a guarantee that two complaints describe the same issue.
-- Browser-provided GPS accuracy varies; manual addresses remain available.
-- Complaint and resolution images currently use local storage. A production deployment should use persistent storage or an object-storage service and review upload and privacy policies.
+These automated tests and manual checks provide implementation verification but do not constitute an exhaustive security or performance audit.
+
+---
+
+## Production Deployment
+
+CivicPulse is deployed using separate frontend and backend hosting services.
+
+### Deployment Infrastructure
+
+| Component | Platform |
+| --- | --- |
+| Frontend | Vercel |
+| Backend | Render |
+| Database | MongoDB Atlas |
+| Image Storage | Cloudinary |
+| Source Control | GitHub |
+
+### Backend Deployment — Render
+
+| Configuration | Value |
+| --- | --- |
+| Branch | `main` |
+| Runtime | Node.js 24 |
+| Root Directory | `server` |
+| Build Command | `npm ci` |
+| Start Command | `npm start` |
+| Health Check Path | `/api/health` |
+
+The production backend is available at:
+
+https://civicpulse-backend-t6yy.onrender.com
+
+Required production configuration includes:
+
+- `MONGODB_URI`
+- `JWT_SECRET`
+- `JWT_EXPIRES_IN`
+- `CLIENT_URL`
+- `UPLOAD_STORAGE`
+- `CLOUDINARY_CLOUD_NAME`
+- `CLOUDINARY_API_KEY`
+- `CLOUDINARY_API_SECRET`
+
+Actual secret values are stored in the hosting environment, not the Git repository.
+
+### Frontend Deployment — Vercel
+
+| Configuration | Value |
+| --- | --- |
+| Framework | Vite |
+| Branch | `main` |
+| Root Directory | `client` |
+| Install Command | `npm ci` |
+| Build Command | `npm run build` |
+| Output Directory | `dist` |
+
+Production frontend environment variable:
+
+```env
+VITE_API_URL=https://civicpulse-backend-t6yy.onrender.com/api
+```
+
+The backend CORS configuration allows the deployed frontend origin:
+
+```text
+https://civic-pulse-kohl.vercel.app
+```
+
+The `client/vercel.json` configuration supports client-side routing when directly opening or refreshing application routes.
+
+### Cloudinary Integration
+
+Cloudinary provides persistent image storage for newly uploaded complaint photos and resolution evidence in production.
+
+This avoids relying on Render's temporary local filesystem for permanent image storage.
+
+Local storage can still be used for development through the `UPLOAD_STORAGE` configuration.
+
+---
+
+## Current Limitations and Future Improvements
+
+CivicPulse is a functional educational prototype, not an official municipal grievance service.
+
+Current limitations:
+
+- Duplicate detection is heuristic and does not guarantee that two complaints describe the same physical issue.
+- GPS accuracy depends on the user's device and browser permissions.
 - Department assignment is department-level rather than individual-officer case assignment.
-- Future improvements could include ward-wise maps, notifications, service-level tracking, and department-specific satisfaction analytics.
+- Password change is supported, but email-based forgotten-password recovery is not implemented.
+- Render's free-tier backend may experience delays after inactivity.
+- Older images stored locally before the Cloudinary integration are not automatically migrated to cloud storage.
+- Automated tests primarily cover models and utility functions; wider API integration and automated end-to-end coverage remain future improvements.
 
-## Repository
+Potential enhancements:
 
-[GitHub — DanduAniha/CivicPulse](https://github.com/DanduAniha/CivicPulse)
+- Ward-wise interactive complaint maps.
+- Email and in-app notifications.
+- Password recovery.
+- Service-level agreement monitoring.
+- Department-specific performance reports.
+- Multilingual accessibility.
+- Additional integration and end-to-end tests.
+
+---
+
+## Project Outcome
+
+CivicPulse demonstrates a complete MERN-stack application addressing a practical civic-service problem.
+
+The project combines:
+
+- Full-stack development.
+- REST API design.
+- MongoDB data modeling.
+- Authentication and authorization.
+- Geographic and text-based duplicate detection.
+- Community-driven prioritization.
+- Department-based complaint resolution.
+- Cloud image storage.
+- Automated testing and debugging.
+- Responsive user interface design.
+- Production deployment.
+- Documented Code0-assisted development.
+
+The implementation was developed in phases, reviewed, tested, and deployed to a publicly accessible environment.
+
+---
+
+## Developer
+
+**Dandu Aniha**
+
+Developed as part of the **Frigga Cloud Software Developer Intern Technical Assessment**.
+
+### Project Links
+
+- [Live Application](https://civic-pulse-kohl.vercel.app/)
+- [GitHub Repository](https://github.com/DanduAniha/CivicPulse)
+- [Backend Health Check](https://civicpulse-backend-t6yy.onrender.com/api/health)
+- [Code0 VS Code Extension](https://marketplace.visualstudio.com/items?itemName=frigga.code0)
