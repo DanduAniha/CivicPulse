@@ -1,0 +1,72 @@
+.account-menu-popover {
+  width: 240px !important;
+  max-width: calc(100vw - 24px);
+  padding: 8px !important;
+  border-radius: 14px !important;
+  overflow: hidden;
+  animation: account-menu-enter 0.15s ease-out;
+}
+
+.account-menu-popover .menu-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 12px 14px;
+  border: none;
+  background: transparent;
+  border-radius: 8px;
+  text-align: left;
+  color: #1e293b;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+
+.account-menu-popover .menu-item svg {
+  flex-shrink: 0;
+  color: #64748b;
+}
+
+.account-menu-popover .menu-item:hover {
+  background: #e6f4f1;
+  color: #0f766e;
+}
+
+.account-menu-popover .menu-item:hover svg {
+  color: #0f766e;
+}
+
+.account-menu-popover .menu-item.danger {
+  margin-top: 5px;
+  border-top: 1px solid #e2e8f0;
+  color: #dc2626;
+}
+
+.account-menu-popover .menu-item.danger svg {
+  color: #dc2626;
+}
+
+.account-menu-popover .menu-item.danger:hover {
+  background: #fef2f2;
+  color: #b91c1c;
+}
+
+.account-menu-popover .menu-item:focus-visible {
+  outline: 2px solid #0f766e;
+  outline-offset: -2px;
+}
+
+@keyframes account-menu-enter {
+  from {
+    opacity: 0;
+    transform: translateY(-5px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
