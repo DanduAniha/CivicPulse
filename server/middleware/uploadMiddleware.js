@@ -1,3 +1,4 @@
+const cloudinary = require('cloudinary').v2;
 const fs = require('fs');
 const path = require('path');
 const multer = require('multer');
@@ -113,8 +114,60 @@ function uploadComplaintPhotosMiddleware(req, res, next) {
   });
 }
 
+async function storeComplaintPhotos(files = []) {
+  if (!files.length) return [];
+
+  if ((process.env.UPLOAD_STORAGE || 'local') === 'local') {
+    return files.map(
+      file => `/uploads/complaints/${file.filename}`
+    );
+  }
+
+  if (
+    !process.env.CLOUDINARY_CLOUD_NAME ||
+    !process.env.CLOUDINARY_API_KEY ||
+    !process.env.CLOUDINARY_API_SECRET
+  ) {
+    throw new Error('Cloudinary configuration is missing');
+  }
+
+  cloudinary.config({
+    cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
+    api_key: process.env.CLOUDINARY_API_KEY,
+    api_secret: process.env.CLOUDINARY_API_SECRET,
+    secure: true,
+  });
+
+  for (const file of files) {
+    const result = await cloudinary.uploader.upload(file.path, {
+      folder: 'civicpulse/complaints',
+      resource_type: 'image',
+      public_id: path.parse(file.filename).name,
+      overwrite: false,
+    });
+
+    file.cloudPublicId = result.public_id;
+    file.cloudUrl = result.secure_url;
+  }
+
+  for (const file of files) {
+    fs.unlink(file.path, () => {});
+  }
+
+  return files.map(file => file.cloudUrl);
+}
+
 function cleanupFiles(files = []) {
   for (const file of files || []) {
+    if (file?.cloudPublicId) {
+      Promise.resolve()
+        .then(() => cloudinary.uploader.destroy(
+          file.cloudPublicId,
+          { resource_type: 'image', invalidate: true }
+        ))
+        .catch(() => console.error('Cloud image cleanup failed'));
+    }
+
     if (file && file.path) {
       fs.unlink(file.path, () => {});
     }
@@ -124,6 +177,7 @@ function cleanupFiles(files = []) {
 module.exports = {
   uploadComplaintPhotos: uploadComplaintPhotosMiddleware,
   cleanupFiles,
+  storeComplaintPhotos,
   sniffImageType,
   UPLOAD_DIR,
   MAX_FILES,

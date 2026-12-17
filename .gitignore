@@ -9,3 +9,5 @@ uploads/
 /mongodb-binaries/
 
 /mongodb-binaries/
+
+/client/.vite/

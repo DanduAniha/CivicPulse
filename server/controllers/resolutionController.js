@@ -1,5 +1,8 @@
 const Complaint = require('../models/Complaint');
-const { cleanupFiles } = require('../middleware/uploadMiddleware');
+const {
+  cleanupFiles,
+  storeComplaintPhotos,
+} = require('../middleware/uploadMiddleware');
 
 const DEPARTMENTS = [
   'roads', 'sanitation', 'water', 'streetlights', 'drainage'
@@ -42,6 +45,10 @@ async function transition(req, res, next, options) {
       });
     }
 
+    const resolutionPhotos = to === 'resolved'
+      ? await storeComplaintPhotos(files)
+      : undefined;
+
     const complaint = await Complaint.findOneAndUpdate(
       {
         _id: req.params.id,
@@ -57,9 +64,7 @@ async function transition(req, res, next, options) {
             changedAt: new Date(),
             note: note || defaultNote,
             ...(to === 'resolved' ? {
-              resolutionPhotos: files.map(
-                file => `/uploads/complaints/${file.filename}`
-              ),
+              resolutionPhotos,
             } : {}),
           },
         },

@@ -7,6 +7,7 @@ const {
 
 const {
   cleanupFiles,
+  storeComplaintPhotos,
 } = require('../middleware/uploadMiddleware');
 
 const {
@@ -227,6 +228,7 @@ exports.checkDuplicates = async (req, res, next) => {
 // Create complaint
 exports.createComplaint = async (req, res, next) => {
   const uploaded = req.files || [];
+  let saved = false;
 
   try {
     const coords = parseCoordinates(req.body);
@@ -262,10 +264,7 @@ exports.createComplaint = async (req, res, next) => {
 
       category: req.body.category,
 
-      photos: uploaded.map(
-        (file) =>
-          `/uploads/complaints/${file.filename}`
-      ),
+      photos: await storeComplaintPhotos(uploaded),
 
       address,
     };
@@ -289,6 +288,7 @@ exports.createComplaint = async (req, res, next) => {
     );
 
     await complaint.save();
+    saved = true;
 
     return res.status(201).json({
       status: 'success',
@@ -299,7 +299,7 @@ exports.createComplaint = async (req, res, next) => {
       complaint: serialize(complaint),
     });
   } catch (error) {
-    cleanupFiles(uploaded);
+    if (!saved) cleanupFiles(uploaded);
     next(error);
   }
 };
